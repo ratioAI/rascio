@@ -52,15 +52,9 @@ public sealed class SkyCalculator : ISkyCalculator
 
     private static Observer ToObserver(GridCell place) => new(place.Latitude, place.Longitude, 0.0);
 
-    private static AstroTime ToAstroTime(DateTimeOffset time) => new(time.UtcDateTime);
+    private static AstroTime ToAstroTime(DateTimeOffset time) => AstroTimes.ToAstroTime(time);
 
-    // Auf ganze Sekunden gerundet; genauer ist die Vorhersage ohnehin nicht.
-    private static DateTimeOffset ToDateTimeOffset(AstroTime time)
-    {
-        var utc = DateTime.SpecifyKind(time.ToUtcDateTime(), DateTimeKind.Utc);
-        var seconds = new DateTime(utc.Ticks - utc.Ticks % TimeSpan.TicksPerSecond, DateTimeKind.Utc);
-        return new DateTimeOffset(utc.Ticks % TimeSpan.TicksPerSecond >= TimeSpan.TicksPerSecond / 2 ? seconds.AddSeconds(1) : seconds);
-    }
+    private static DateTimeOffset ToDateTimeOffset(AstroTime time) => AstroTimes.ToDateTimeOffset(time);
 
     private static DateTimeOffset FloorToHour(DateTimeOffset time)
     {

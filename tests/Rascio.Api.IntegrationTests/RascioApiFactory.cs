@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Rascio.Domain.Calendar;
 using Rascio.Domain.Geo;
 using Rascio.Domain.Weather;
 
@@ -18,6 +19,7 @@ public sealed class RascioApiFactory : WebApplicationFactory<Program>
 
     public FakeWeatherSource Weather { get; } = new();
     public FakeSeeingSource Seeing { get; } = new();
+    public FakeLaunchSource Launches { get; } = new();
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -26,6 +28,8 @@ public sealed class RascioApiFactory : WebApplicationFactory<Program>
             services.RemoveAll<IWeatherSource>();
             services.RemoveAll<ISeeingSource>();
             services.RemoveAll<TimeProvider>();
+            services.RemoveAll<ILaunchSource>();
+            services.AddSingleton<ILaunchSource>(Launches);
             services.AddSingleton<IWeatherSource>(Weather);
             services.AddSingleton<ISeeingSource>(Seeing);
             services.AddSingleton<TimeProvider>(new FixedTimeProvider(Now));
@@ -66,4 +70,18 @@ public sealed class FakeSeeingSource : ISeeingSource
             .ToList();
         return Task.FromResult(points);
     }
+}
+
+/// <summary>Ein Start am 10.12.2026, auf Wunsch mit Ausfall.</summary>
+public sealed class FakeLaunchSource : ILaunchSource
+{
+    public bool Fail { get; set; }
+
+    public Task<LaunchFeed> GetUpcomingAsync(CancellationToken ct) => Task.FromResult(Fail
+        ? LaunchFeed.Unavailable
+        : new LaunchFeed(
+        [
+            new SkyEvent("launch-test", SkyEventType.RocketLaunch, "Falcon 9 | Test", "SpaceX",
+                new DateTimeOffset(2026, 12, 10, 14, 30, 0, TimeSpan.Zero)),
+        ], true));
 }

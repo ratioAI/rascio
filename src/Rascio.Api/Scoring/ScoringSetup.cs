@@ -1,3 +1,4 @@
+using Rascio.Domain.Calendar;
 using Rascio.Domain.Forecast;
 using Rascio.Domain.Scoring;
 
@@ -31,6 +32,7 @@ public static class ScoringSetup
         services.AddSingleton<ScoreCalculator>();
         services.AddSingleton<NightScorer>();
         services.AddTransient<ForecastService>();
+        services.AddTransient<CalendarService>();
         services.AddSingleton(TimeProvider.System);
         return services;
     }

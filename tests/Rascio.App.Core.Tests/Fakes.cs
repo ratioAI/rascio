@@ -1,6 +1,7 @@
 using System.Net;
 using Rascio.App.Core.Api;
 using Rascio.App.Core.Places;
+using Rascio.Contracts.Calendar;
 using Rascio.Contracts.Scores;
 
 namespace Rascio.App.Core.Tests;
@@ -38,6 +39,9 @@ internal sealed class FakeApi : IRascioApi
 {
     public NightScoreDto? Tonight { get; set; }
     public WeekScoreDto? Week { get; set; }
+    public CalendarDto? Calendar { get; set; }
+    public int CalendarCalls { get; private set; }
+    public (DateTimeOffset From, DateTimeOffset To)? LastCalendarRange { get; private set; }
     public Exception? Error { get; set; }
     public (double Lat, double Lon, int Bortle)? LastRequest { get; private set; }
 
@@ -46,6 +50,14 @@ internal sealed class FakeApi : IRascioApi
         LastRequest = (lat, lon, bortle);
         if (Error is not null) throw Error;
         return Task.FromResult(Tonight!);
+    }
+
+    public Task<CalendarDto> GetEventsAsync(DateTimeOffset from, DateTimeOffset to, CancellationToken ct)
+    {
+        CalendarCalls++;
+        LastCalendarRange = (from, to);
+        if (Error is not null) throw Error;
+        return Task.FromResult(Calendar!);
     }
 
     public Task<WeekScoreDto> GetWeekAsync(double lat, double lon, int bortle, CancellationToken ct)
@@ -68,6 +80,11 @@ internal sealed class FakeHttpHandler(Func<HttpRequestMessage, HttpResponseMessa
         Requests.Add(request.RequestUri!);
         return Task.FromResult(respond(request));
     }
+}
+
+internal sealed class FixedClock(DateTimeOffset now) : TimeProvider
+{
+    public override DateTimeOffset GetUtcNow() => now;
 }
 
 internal static class Samples
@@ -99,4 +116,16 @@ internal static class Samples
         new NightSummaryDto(Utc(10, 15), Utc(11, 7), 88, "Lichtverschmutzung (Bortle 4)", Utc(10, 23)),
         new NightSummaryDto(Utc(11, 15), Utc(12, 7), 10, "Bewölkt: 95 % Wolken", Utc(11, 21)),
     ]);
+
+    public static CalendarDto Calendar(bool launches = true) => new(
+    [
+        new SkyEventDto("launch-1", "RocketLaunch", "Falcon 9 | Starlink", "SpaceX · Status: Go",
+            new DateTimeOffset(2026, 12, 10, 14, 30, 0, TimeSpan.Zero), null, null),
+        new SkyEventDto("meteor-geminiden-2026", "MeteorShower", "Geminiden", "Bis zu 150 Meteore pro Stunde.",
+            new DateTimeOffset(2026, 12, 14, 0, 0, 0, TimeSpan.Zero), null, null),
+        new SkyEventDto("moon-full-2026-12-24", "FullMoon", "Vollmond", "Heller Mond.",
+            new DateTimeOffset(2026, 12, 24, 1, 28, 0, TimeSpan.Zero), null, null),
+        new SkyEventDto("eclipse-solar-2027-02-06", "SolarEclipse", "Ringförmige Sonnenfinsternis", "Zentral bei 31° S.",
+            new DateTimeOffset(2027, 2, 6, 15, 59, 0, TimeSpan.Zero), null, null),
+    ], launches);
 }

@@ -16,6 +16,7 @@ app.UseStatusCodePages();
 
 app.MapHealthChecks("/health");
 app.MapScoreEndpoints();
+app.MapEventEndpoints();
 
 app.Run();
 
