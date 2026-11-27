@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Rascio.App.Core.ViewModels;assembly=Rascio.App.Core"
+             x:Class="Rascio.App.Pages.WeekPage"
+             x:DataType="vm:WeekViewModel"
+             Title="Woche">
+
+    <RefreshView Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsBusy, Mode=OneWay}">
+        <CollectionView ItemsSource="{Binding Nights}" Margin="20,0">
+            <CollectionView.Header>
+                <VerticalStackLayout Spacing="2" Padding="0,32,0,12">
+                    <Label Text="Die nächsten Nächte" Style="{StaticResource Title}" />
+                    <Label Text="{Binding PlaceName}" Style="{StaticResource Caption}" />
+                    <Label Text="{Binding ErrorMessage}" Style="{StaticResource Error}" Margin="0,12,0,0"
+                           IsVisible="{Binding ErrorMessage, Converter={StaticResource IsNotNull}}" />
+                </VerticalStackLayout>
+            </CollectionView.Header>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="vm:NightItem">
+                    <Border Style="{StaticResource Card}" Margin="0,0,0,10">
+                        <Border.Triggers>
+                            <DataTrigger TargetType="Border" Binding="{Binding IsBest}" Value="True">
+                                <Setter Property="Stroke" Value="{StaticResource Accent}" />
+                                <Setter Property="StrokeThickness" Value="2" />
+                            </DataTrigger>
+                        </Border.Triggers>
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12">
+                            <Label Text="{Binding DayText}" FontAttributes="Bold" FontSize="17" />
+                            <Label Grid.Row="1" Text="{Binding Reason}" Style="{StaticResource Caption}" />
+                            <Label Grid.Row="2" Text="{Binding BestTimeText}" Style="{StaticResource Caption}" />
+                            <VerticalStackLayout Grid.Column="1" Grid.RowSpan="3" VerticalOptions="Center">
+                                <Label Text="{Binding Score}" FontSize="32" FontAttributes="Bold" HorizontalOptions="End"
+                                       TextColor="{Binding Rating, Converter={StaticResource RatingColor}}" />
+                                <Label Text="{Binding RatingLabel}" Style="{StaticResource Caption}" HorizontalOptions="End" />
+                            </VerticalStackLayout>
+                        </Grid>
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+    </RefreshView>
+</ContentPage>

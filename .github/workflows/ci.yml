@@ -15,14 +15,12 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Restore
-        run: dotnet restore Rascio.slnx
-
-      - name: Build
-        run: dotnet build Rascio.slnx --no-restore -c Release
-
-      - name: Test
-        run: dotnet test Rascio.slnx --no-build -c Release --collect:"XPlat Code Coverage" --results-directory coverage
+      # Jedes Testprojekt einzeln: so braucht dieser Job keinen MAUI-Workload.
+      - name: Tests
+        run: |
+          for project in tests/*/*.csproj; do
+            dotnet test "$project" -c Release --collect:"XPlat Code Coverage" --results-directory coverage
+          done
 
       - name: Coverage hochladen
         if: always()
@@ -30,6 +28,53 @@ jobs:
         with:
           name: coverage
           path: coverage
+
+  android-app:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: microsoft
+          java-version: '17'
+
+      - name: MAUI-Workload installieren
+        run: dotnet workload install maui-android
+
+      - name: Android-SDK-Pakete installieren
+        run: >
+          dotnet build src/Rascio.App/Rascio.App.csproj -t:InstallAndroidDependencies -f net10.0-android
+          -p:AndroidSdkDirectory="$ANDROID_SDK_ROOT" -p:AcceptAndroidSDKLicenses=True
+
+      - name: APK bauen
+        run: >
+          dotnet publish src/Rascio.App/Rascio.App.csproj -f net10.0-android -c Release
+          -p:AndroidSdkDirectory="$ANDROID_SDK_ROOT" -o out/apk
+
+      - name: APK als Artefakt
+        uses: actions/upload-artifact@v7
+        with:
+          name: rascio-apk
+          path: out/apk/*-Signed.apk
+
+      # Auf main: APK als Release, damit sie sich direkt am Handy laden laesst.
+      - name: Release veroeffentlichen
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp out/apk/*-Signed.apk out/Rascio.apk
+          gh release create "app-${{ github.run_number }}" out/Rascio.apk \
+            --title "Rascio App (Build ${{ github.run_number }})" \
+            --notes "Automatischer Build von ${GITHUB_SHA::7}. APK am Handy herunterladen und installieren." \
+            --prerelease=false --latest
 
   docker-image:
     needs: build-and-test

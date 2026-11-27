@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Rascio.App.Core.ViewModels;assembly=Rascio.App.Core"
+             xmlns:fmt="clr-namespace:Rascio.App.Core.Formatting;assembly=Rascio.App.Core"
+             x:Class="Rascio.App.Pages.PlacesPage"
+             x:DataType="vm:PlacesViewModel"
+             Title="Orte">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,32,20,24" Spacing="16">
+            <VerticalStackLayout Spacing="2">
+                <Label Text="Orte" Style="{StaticResource Title}" />
+                <Label Text="Tippe auf einen Ort, um ihn für den Score zu verwenden." Style="{StaticResource Caption}" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Places}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:PlaceItem">
+                        <Border Style="{StaticResource Card}">
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                    <Setter Property="Stroke" Value="{StaticResource Accent}" />
+                                    <Setter Property="StrokeThickness" Value="2" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding SelectCommand, Source={RelativeSource AncestorType={x:Type vm:PlacesViewModel}}, x:DataType=vm:PlacesViewModel}"
+                                                      CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12">
+                                <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="17" />
+                                <Label Grid.Row="1" Text="{Binding DetailText}" Style="{StaticResource Caption}" />
+                                <Button Grid.Column="1" Grid.RowSpan="2" Text="Löschen" Style="{StaticResource SecondaryButton}"
+                                        VerticalOptions="Center" Padding="12,6" FontSize="13"
+                                        IsVisible="{Binding IsCurrentLocation, Converter={StaticResource Not}}"
+                                        Command="{Binding DeleteCommand, Source={RelativeSource AncestorType={x:Type vm:PlacesViewModel}}, x:DataType=vm:PlacesViewModel}"
+                                        CommandParameter="{Binding .}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Aktuellen Standort speichern" FontAttributes="Bold" />
+                    <Entry Placeholder="Name, z. B. Feld hinterm Dorf" Text="{Binding NewPlaceName}" />
+                    <Picker Title="Lichtverschmutzung (Bortle)" ItemsSource="{Binding BortleOptions}"
+                            ItemDisplayBinding="{Binding Label, x:DataType=fmt:BortleOption}"
+                            SelectedIndex="{Binding NewPlaceBortle, Converter={StaticResource BortleIndex}}" />
+                    <Label Text="{Binding ErrorMessage}" Style="{StaticResource Error}"
+                           IsVisible="{Binding ErrorMessage, Converter={StaticResource IsNotNull}}" />
+                    <Button Text="Speichern" Command="{Binding AddCurrentLocationCommand}" />
+                </VerticalStackLayout>
+            </Border>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
