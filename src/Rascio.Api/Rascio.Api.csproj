@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Rascio.Infrastructure\Rascio.Infrastructure.csproj" />
+    <ProjectReference Include="..\Rascio.Contracts\Rascio.Contracts.csproj" />
+    <ProjectReference Include="..\Rascio.Domain\Rascio.Domain.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+</Project>
