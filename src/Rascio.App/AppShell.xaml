@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:pages="clr-namespace:Rascio.App.Pages"
+       x:Class="Rascio.App.AppShell"
+       Shell.NavBarIsVisible="False"
+       Shell.BackgroundColor="{StaticResource Night}"
+       Shell.TabBarBackgroundColor="{StaticResource Surface}"
+       Shell.TabBarForegroundColor="{StaticResource Accent}"
+       Shell.TabBarTitleColor="{StaticResource Accent}"
+       Shell.TabBarUnselectedColor="{StaticResource Muted}">
+    <TabBar>
+        <ShellContent Title="Heute" ContentTemplate="{DataTemplate pages:TonightPage}" Route="tonight" />
+        <ShellContent Title="Woche" ContentTemplate="{DataTemplate pages:WeekPage}" Route="week" />
+        <ShellContent Title="Orte" ContentTemplate="{DataTemplate pages:PlacesPage}" Route="places" />
+        <ShellContent Title="Einstellungen" ContentTemplate="{DataTemplate pages:SettingsPage}" Route="settings" />
+    </TabBar>
+</Shell>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Rascio.App.Core.ViewModels;assembly=Rascio.App.Core"
+             xmlns:fmt="clr-namespace:Rascio.App.Core.Formatting;assembly=Rascio.App.Core"
+             x:Class="Rascio.App.Pages.SettingsPage"
+             x:DataType="vm:SettingsViewModel"
+             Title="Einstellungen">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20,32,20,24" Spacing="16">
+            <Label Text="Einstellungen" Style="{StaticResource Title}" />
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="API-Adresse" FontAttributes="Bold" />
+                    <Label Style="{StaticResource Caption}"
+                           Text="Solange der Server noch nicht online ist: die IP deines PCs im WLAN mit Port 8080, z. B. http://192.168.0.10:8080. Auf dem PC muss die API mit docker compose laufen." />
+                    <Entry Text="{Binding ApiBaseUrl}" Keyboard="Url" Placeholder="http://192.168.0.10:8080" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Lichtverschmutzung am GPS-Standort" FontAttributes="Bold" />
+                    <Label Style="{StaticResource Caption}"
+                           Text="Wie hell ist der Himmel dort, wo du meistens bist? Gespeicherte Orte haben ihren eigenen Wert." />
+                    <Picker ItemsSource="{Binding BortleOptions}"
+                            ItemDisplayBinding="{Binding Label, x:DataType=fmt:BortleOption}"
+                            SelectedIndex="{Binding CurrentLocationBortle, Converter={StaticResource BortleIndex}}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="Speichern" Command="{Binding SaveCommand}" />
+            <Label Text="{Binding StatusMessage}" HorizontalOptions="Center" Style="{StaticResource Caption}"
+                   IsVisible="{Binding StatusMessage, Converter={StaticResource IsNotNull}}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

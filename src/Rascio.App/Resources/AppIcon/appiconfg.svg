@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="456" height="456" viewBox="0 0 456 456" xmlns="http://www.w3.org/2000/svg">
+  <!-- Mondsichel -->
+  <path d="M260 120 A110 110 0 1 0 336 300 A90 90 0 1 1 260 120 Z" fill="#E6E9F2" />
+  <!-- Stern -->
+  <path d="M300 150 L308 172 L330 180 L308 188 L300 210 L292 188 L270 180 L292 172 Z" fill="#7C9CFF" />
+</svg>

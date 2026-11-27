@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:Rascio.App.Core.ViewModels;assembly=Rascio.App.Core"
+             x:Class="Rascio.App.Pages.TonightPage"
+             x:DataType="vm:TonightViewModel"
+             Title="Heute Nacht">
+
+    <RefreshView Command="{Binding RefreshCommand}" IsRefreshing="{Binding IsBusy, Mode=OneWay}">
+        <ScrollView>
+            <VerticalStackLayout Padding="20,32,20,24" Spacing="16">
+
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Heute Nacht" Style="{StaticResource Title}" />
+                    <Label Text="{Binding PlaceName}" Style="{StaticResource Caption}" />
+                </VerticalStackLayout>
+
+                <!-- Fehler -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding ErrorMessage, Converter={StaticResource IsNotNull}}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="{Binding ErrorMessage}" Style="{StaticResource Error}" />
+                        <Button Text="Erneut versuchen" Command="{Binding RefreshCommand}" Style="{StaticResource SecondaryButton}" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Score -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding HasData}" Padding="20,24">
+                    <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                        <Label Text="{Binding Score}" FontSize="88" FontAttributes="Bold" HorizontalOptions="Center"
+                               TextColor="{Binding Rating, Converter={StaticResource RatingColor}}" />
+                        <Label Text="{Binding RatingLabel}" FontSize="20" FontAttributes="Bold" HorizontalOptions="Center" />
+                        <Label Text="{Binding Reason}" Style="{StaticResource Caption}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <!-- Zeitfenster -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding HasData}">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="10">
+                        <Label Text="Bestes Fenster" Style="{StaticResource Caption}" />
+                        <Label Grid.Column="1" Text="{Binding BestWindowText}" FontAttributes="Bold" />
+                        <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding NightText}" Style="{StaticResource Caption}" />
+                        <Label Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding SeeingHint}" Style="{StaticResource Caption}"
+                               IsVisible="{Binding SeeingHint, Converter={StaticResource IsNotNull}}" />
+                    </Grid>
+                </Border>
+
+                <!-- Stundenverlauf -->
+                <Border Style="{StaticResource Card}" IsVisible="{Binding HasData}">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="Stundenverlauf" Style="{StaticResource Caption}" />
+                        <ScrollView Orientation="Horizontal" HorizontalScrollBarVisibility="Never">
+                            <HorizontalStackLayout Spacing="10" BindableLayout.ItemsSource="{Binding Hours}">
+                                <BindableLayout.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:HourItem">
+                                        <Grid RowDefinitions="Auto,130,Auto" WidthRequest="34" RowSpacing="4">
+                                            <Label Text="{Binding Score}" FontSize="11" HorizontalOptions="Center" />
+                                            <BoxView Grid.Row="1" VerticalOptions="End" WidthRequest="22" CornerRadius="6"
+                                                     HeightRequest="{Binding BarHeight}"
+                                                     Color="{Binding Rating, Converter={StaticResource RatingColor}}" />
+                                            <Label Grid.Row="2" Text="{Binding TimeText}" FontSize="11" HorizontalOptions="Center"
+                                                   TextColor="{StaticResource Muted}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </BindableLayout.ItemTemplate>
+                            </HorizontalStackLayout>
+                        </ScrollView>
+                    </VerticalStackLayout>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+    </RefreshView>
+</ContentPage>
