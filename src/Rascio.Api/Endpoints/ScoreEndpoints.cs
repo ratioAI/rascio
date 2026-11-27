@@ -1,35 +1,105 @@
-using Rascio.Contracts.Scores;
-using Rascio.Domain.Scoring;
 using Microsoft.AspNetCore.Http.HttpResults;
+using Rascio.Contracts.Scores;
+using Rascio.Domain.Forecast;
+using Rascio.Domain.Geo;
+using Rascio.Domain.Scoring;
 
 namespace Rascio.Api.Endpoints;
 
 public static class ScoreEndpoints
 {
     private const int MaxHours = 48;
+    private const int DefaultBortle = 4;
 
     public static IEndpointRouteBuilder MapScoreEndpoints(this IEndpointRouteBuilder app)
     {
         var group = app.MapGroup("/api/v1/score").WithTags("Score");
 
-        // Rechnet einen Score aus selbst gelieferten Bedingungen.
-        // Dient zum Ausprobieren der Score-Engine, bevor die Wetterquellen angebunden sind.
+        group.MapGet("/", Tonight);
+        group.MapGet("/week", Week);
+
+        // Rechnet einen Score aus selbst gelieferten Bedingungen, ohne externe Quellen.
         group.MapPost("/preview", Preview);
 
         return app;
     }
 
-    private static Results<Ok<NightScoreDto>, ValidationProblem> Preview(ScorePreviewRequest request, NightScorer scorer)
+    private static async Task<Results<Ok<NightScoreDto>, ValidationProblem, ProblemHttpResult>> Tonight(
+        double lat, double lon, int? bortle, ForecastService forecast, TimeProvider clock, CancellationToken ct)
     {
-        var errors = Validate(request);
-        if (errors.Count > 0)
-            return TypedResults.ValidationProblem(errors);
+        var errors = ValidateLocation(lat, lon, bortle);
+        if (errors.Count > 0) return TypedResults.ValidationProblem(errors);
 
-        var night = scorer.ScoreNight(request.Hours.Select(ToDomain).ToList(), request.Bortle);
-        return TypedResults.Ok(ToDto(night));
+        var cell = GridCell.From(lat, lon);
+        NightForecast? night;
+        try
+        {
+            night = await forecast.TonightAsync(cell, bortle ?? DefaultBortle, clock.GetUtcNow(), ct);
+        }
+        catch (Exception ex) when (IsSourceOutage(ex, ct))
+        {
+            return SourceUnavailable();
+        }
+
+        return night is null
+            ? TypedResults.Problem("Fuer diesen Ort gibt es in den naechsten zwei Tagen keine Nacht mit Wetterdaten.",
+                statusCode: StatusCodes.Status404NotFound)
+            : TypedResults.Ok(ToDto(night));
     }
 
-    private static Dictionary<string, string[]> Validate(ScorePreviewRequest request)
+    private static async Task<Results<Ok<WeekScoreDto>, ValidationProblem, ProblemHttpResult>> Week(
+        double lat, double lon, int? bortle, ForecastService forecast, TimeProvider clock, CancellationToken ct)
+    {
+        var errors = ValidateLocation(lat, lon, bortle);
+        if (errors.Count > 0) return TypedResults.ValidationProblem(errors);
+
+        IReadOnlyList<NightForecast> nights;
+        try
+        {
+            nights = await forecast.WeekAsync(GridCell.From(lat, lon), bortle ?? DefaultBortle, clock.GetUtcNow(), ct);
+        }
+        catch (Exception ex) when (IsSourceOutage(ex, ct))
+        {
+            return SourceUnavailable();
+        }
+
+        return TypedResults.Ok(new WeekScoreDto(nights
+            .Select(n => new NightSummaryDto(n.Window.Start, n.Window.End, n.Score.BestWindow.Score,
+                n.Score.BestWindow.Reason, n.Score.BestWindow.Start))
+            .ToList()));
+    }
+
+    private static Results<Ok<NightScoreDto>, ValidationProblem> Preview(ScorePreviewRequest request, NightScorer scorer)
+    {
+        var errors = ValidatePreview(request);
+        if (errors.Count > 0) return TypedResults.ValidationProblem(errors);
+
+        var night = scorer.ScoreNight(request.Hours.Select(ToDomain).ToList(), request.Bortle);
+        var start = night.Hours[0].Time;
+        var end = night.Hours[^1].Time.AddHours(1);
+        var seeing = request.Hours.Any(h => h.Seeing is not null || h.Transparency is not null);
+
+        return TypedResults.Ok(ToDto(night, start, end, seeing));
+    }
+
+    // Wetterquelle nicht erreichbar oder Timeout. Abbruch durch den Client zaehlt nicht dazu.
+    private static bool IsSourceOutage(Exception ex, CancellationToken ct) =>
+        ex is HttpRequestException || (ex is TaskCanceledException && !ct.IsCancellationRequested);
+
+    private static ProblemHttpResult SourceUnavailable() =>
+        TypedResults.Problem("Wetterdaten sind gerade nicht verfuegbar. Bitte spaeter erneut versuchen.",
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+
+    private static Dictionary<string, string[]> ValidateLocation(double lat, double lon, int? bortle)
+    {
+        var errors = new Dictionary<string, string[]>();
+        if (lat is < -90 or > 90) errors["lat"] = ["Breite muss zwischen -90 und 90 liegen."];
+        if (lon is < -180 or > 180) errors["lon"] = ["Laenge muss zwischen -180 und 180 liegen."];
+        if (bortle is < 1 or > 9) errors["bortle"] = ["Bortle muss zwischen 1 und 9 liegen."];
+        return errors;
+    }
+
+    private static Dictionary<string, string[]> ValidatePreview(ScorePreviewRequest request)
     {
         var errors = new Dictionary<string, string[]>();
 
@@ -48,12 +118,18 @@ public static class ScoreEndpoints
         h.Time, h.SunAltitude, h.MoonAltitude, h.MoonIllumination,
         h.CloudLow, h.CloudMid, h.CloudHigh, h.Humidity, h.WindKmh, h.Seeing, h.Transparency);
 
-    private static NightScoreDto ToDto(NightScore night) => new(
+    private static NightScoreDto ToDto(NightForecast night) =>
+        ToDto(night.Score, night.Window.Start, night.Window.End, night.SeeingAvailable);
+
+    private static NightScoreDto ToDto(NightScore night, DateTimeOffset start, DateTimeOffset end, bool seeingAvailable) => new(
         Score: night.BestWindow.Score,
+        Reason: night.BestWindow.Reason,
+        NightStart: start,
+        NightEnd: end,
         BestWindowStart: night.BestWindow.Start,
         BestWindowEnd: night.BestWindow.End,
-        Reason: night.BestWindow.Reason,
         SummerMode: night.SummerMode,
+        SeeingAvailable: seeingAvailable,
         Hours: night.Hours.Select(h => new HourScoreDto(
             h.Time, h.Score, h.Reason,
             new FactorsDto(h.Factors.Darkness, h.Factors.Clouds, h.Factors.Moon,

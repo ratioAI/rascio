@@ -30,10 +30,11 @@ Dunkelheit und Wolken wirken als Sperre: eine bewölkte Nacht kann nie gut sein.
 ```
 src/Rascio.Contracts        DTOs, gemeinsam für API, App und Web
 src/Rascio.Domain           Score-Berechnung, reine Logik ohne Abhängigkeiten
-src/Rascio.Infrastructure   Datenbank und externe APIs (ab Phase 2)
+src/Rascio.Infrastructure   Open-Meteo, 7Timer, Astronomy Engine, Cache
 src/Rascio.Api              ASP.NET Core Web API
-tests/Rascio.Domain.Tests   Unit- und Golden-Tests der Score-Engine
-tests/Rascio.Api.IntegrationTests
+tests/Rascio.Domain.Tests           Score-Engine, Rasterzellen, Forecast
+tests/Rascio.Infrastructure.Tests   Himmelsberechnung, API-Clients, Cache
+tests/Rascio.Api.IntegrationTests   Endpunkte mit simulierten Quellen
 ```
 
 ## Schnellstart
@@ -50,6 +51,31 @@ dotnet test
 dotnet run --project src/Rascio.Api
 ```
 
+## Endpunkte
+
+| Methode | Pfad | Antwort |
+| --- | --- | --- |
+| GET | `/api/v1/score?lat=&lon=&bortle=` | Nacht-Score für heute Nacht mit Stundenverlauf und Begründung |
+| GET | `/api/v1/score/week?lat=&lon=&bortle=` | die nächsten 7 Nächte als Kurzfassung |
+| POST | `/api/v1/score/preview` | Score aus selbst gelieferten Bedingungen, ohne externe Quellen |
+| GET | `/health` | Zustand der API |
+
+`bortle` ist optional (Standard 4). Alle Zeiten sind UTC.
+
+```bash
+curl "http://localhost:8080/api/v1/score?lat=51.34&lon=12.37&bortle=4"
+```
+
+## Datenquellen
+
+| Quelle | Liefert | Bei Ausfall |
+| --- | --- | --- |
+| [Open-Meteo](https://open-meteo.com) | Wolken (tief/mittel/hoch), Luftfeuchte, Wind | API antwortet mit 503 |
+| [7Timer! ASTRO](http://www.7timer.info) | Seeing und Transparenz | Score rechnet neutral weiter, `seeingAvailable: false` |
+| [Astronomy Engine](https://github.com/cosinekitty/astronomy) | Sonnen- und Mondhöhe, Mondphase, Nachtfenster | läuft lokal, kein Ausfall möglich |
+
+Abfragen laufen pro Rasterzelle von 0,1° (etwa 11 km): Nutzer in der Nähe teilen sich eine Abfrage, und der genaue Standort wird nie verwendet. Wetter wird 1 Stunde gecacht, Seeing 3 Stunden.
+
 Beispiel: Score für selbst gelieferte Bedingungen berechnen
 
 ```bash
@@ -61,7 +87,8 @@ curl -X POST http://localhost:8080/api/v1/score/preview \
 ## Stand
 
 - [x] Phase 1 – Fundament: Solution, Score-Engine mit Tests, Docker Compose, CI
-- [ ] Phase 2 – Score-API: Open-Meteo, 7Timer, Astronomy Engine, Caching, Deployment
+- [x] Phase 2 – Score-API: Open-Meteo, 7Timer, Astronomy Engine, Caching
+- [ ] Phase 2b – Deployment auf VPS, OpenAPI-Doku, Redis statt In-Memory-Cache
 - [ ] Phase 3 – App-MVP in .NET MAUI
 - [ ] Phase 4 – Weltraum-Kalender und Push-Benachrichtigungen
 - [ ] Phase 5 – Web-Demo, Widget, Feinschliff
