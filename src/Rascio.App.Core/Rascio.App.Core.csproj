@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- App-Logik ohne MAUI-Abhaengigkeit: ViewModels, API-Client, Standortwahl. Voll testbar. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Rascio.Contracts\Rascio.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>
