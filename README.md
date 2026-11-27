@@ -6,6 +6,8 @@
 
 Backend in ASP.NET Core, App in .NET MAUI, alles in C#.
 
+**App herunterladen:** [neueste APK für Android](https://github.com/ratioAI/rascio/releases/latest)
+
 ## Der Score
 
 Pro Stunde, alle Faktoren zwischen 0 und 1:
@@ -32,9 +34,12 @@ src/Rascio.Contracts        DTOs, gemeinsam für API, App und Web
 src/Rascio.Domain           Score-Berechnung, reine Logik ohne Abhängigkeiten
 src/Rascio.Infrastructure   Open-Meteo, 7Timer, Astronomy Engine, Cache
 src/Rascio.Api              ASP.NET Core Web API
+src/Rascio.App.Core         App-Logik ohne MAUI: ViewModels, API-Client, Ortswahl
+src/Rascio.App              .NET MAUI App (Android)
 tests/Rascio.Domain.Tests           Score-Engine, Rasterzellen, Forecast
 tests/Rascio.Infrastructure.Tests   Himmelsberechnung, API-Clients, Cache
 tests/Rascio.Api.IntegrationTests   Endpunkte mit simulierten Quellen
+tests/Rascio.App.Core.Tests         ViewModels und API-Client der App
 ```
 
 ## Schnellstart
@@ -50,6 +55,14 @@ Ohne Docker:
 dotnet test
 dotnet run --project src/Rascio.Api
 ```
+
+## App
+
+Vier Seiten: **Heute** (Score, bestes Fenster, Stundenverlauf), **Woche** (7 Nächte, beste markiert), **Orte** (GPS oder gespeicherte Orte mit eigener Bortle-Klasse) und **Einstellungen**.
+
+Die Logik steckt in `Rascio.App.Core` und ist ohne Gerät testbar; `Rascio.App` enthält nur Seiten und Plattformdienste. Bei jedem Push auf `main` baut GitHub Actions die APK und veröffentlicht sie als Release.
+
+**Mit der API verbinden:** Solange die API nicht online ist, auf dem PC `docker compose up` starten und in der App unter *Einstellungen* die IP des PCs im WLAN eintragen, z. B. `http://192.168.0.10:8080`.
 
 ## Endpunkte
 
@@ -89,6 +102,6 @@ curl -X POST http://localhost:8080/api/v1/score/preview \
 - [x] Phase 1 – Fundament: Solution, Score-Engine mit Tests, Docker Compose, CI
 - [x] Phase 2 – Score-API: Open-Meteo, 7Timer, Astronomy Engine, Caching
 - [ ] Phase 2b – Deployment auf VPS, OpenAPI-Doku, Redis statt In-Memory-Cache
-- [ ] Phase 3 – App-MVP in .NET MAUI
+- [x] Phase 3 – App-MVP in .NET MAUI (Android)
 - [ ] Phase 4 – Weltraum-Kalender und Push-Benachrichtigungen
 - [ ] Phase 5 – Web-Demo, Widget, Feinschliff
