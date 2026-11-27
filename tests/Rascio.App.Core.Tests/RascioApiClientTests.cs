@@ -74,4 +74,17 @@ public class RascioApiClientTests
 
         Assert.Equal("Die API-Adresse in den Einstellungen ist ungültig.", ex.Message);
     }
+
+    [Fact]
+    public async Task Requests_events_with_utc_timestamps()
+    {
+        var calendar = new Rascio.Contracts.Calendar.CalendarDto([], true);
+        var handler = FakeHttpHandler.Json(JsonSerializer.Serialize(calendar, Web));
+        var from = new DateTimeOffset(2026, 12, 9, 13, 0, 0, TimeSpan.FromHours(1));
+
+        await Client(handler).GetEventsAsync(from, from.AddDays(90), CancellationToken.None);
+
+        Assert.Equal("http://192.168.0.10:8080/api/v1/events?from=2026-12-09T12:00:00Z&to=2027-03-09T12:00:00Z",
+            handler.Requests.Single().ToString());
+    }
 }

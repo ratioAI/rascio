@@ -58,7 +58,7 @@ dotnet run --project src/Rascio.Api
 
 ## App
 
-Vier Seiten: **Heute** (Score, bestes Fenster, Stundenverlauf), **Woche** (7 Nächte, beste markiert), **Orte** (GPS oder gespeicherte Orte mit eigener Bortle-Klasse) und **Einstellungen**.
+Fünf Seiten: **Heute** (Score, bestes Fenster, Stundenverlauf), **Woche** (7 Nächte, beste markiert), **Kalender** (Mond, Finsternisse, Meteore, Planeten, Raketenstarts mit Filter), **Orte** (GPS oder gespeicherte Orte mit eigener Bortle-Klasse) und **Mehr** (Einstellungen).
 
 Die Logik steckt in `Rascio.App.Core` und ist ohne Gerät testbar; `Rascio.App` enthält nur Seiten und Plattformdienste. Bei jedem Push auf `main` baut GitHub Actions die APK und veröffentlicht sie als Release.
 
@@ -70,6 +70,7 @@ Die Logik steckt in `Rascio.App.Core` und ist ohne Gerät testbar; `Rascio.App` 
 | --- | --- | --- |
 | GET | `/api/v1/score?lat=&lon=&bortle=` | Nacht-Score für heute Nacht mit Stundenverlauf und Begründung |
 | GET | `/api/v1/score/week?lat=&lon=&bortle=` | die nächsten 7 Nächte als Kurzfassung |
+| GET | `/api/v1/events?from=&to=&types=` | Weltraum-Kalender, Standard: die nächsten 90 Tage |
 | POST | `/api/v1/score/preview` | Score aus selbst gelieferten Bedingungen, ohne externe Quellen |
 | GET | `/health` | Zustand der API |
 
@@ -85,9 +86,11 @@ curl "http://localhost:8080/api/v1/score?lat=51.34&lon=12.37&bortle=4"
 | --- | --- | --- |
 | [Open-Meteo](https://open-meteo.com) | Wolken (tief/mittel/hoch), Luftfeuchte, Wind | API antwortet mit 503 |
 | [7Timer! ASTRO](http://www.7timer.info) | Seeing und Transparenz | Score rechnet neutral weiter, `seeingAvailable: false` |
-| [Astronomy Engine](https://github.com/cosinekitty/astronomy) | Sonnen- und Mondhöhe, Mondphase, Nachtfenster | läuft lokal, kein Ausfall möglich |
+| [Astronomy Engine](https://github.com/cosinekitty/astronomy) | Sonnen- und Mondhöhe, Mondphase, Nachtfenster, Finsternisse, Oppositionen, Jahreszeiten | läuft lokal, kein Ausfall möglich |
+| [Launch Library 2](https://thespacedevs.com/llapi) | Raketenstarts | Kalender ohne Starts, `launchesAvailable: false` |
+| Katalog der [IMO](https://www.imo.net) | die großen Meteorschauer | fest im Code, kein Ausfall möglich |
 
-Abfragen laufen pro Rasterzelle von 0,1° (etwa 11 km): Nutzer in der Nähe teilen sich eine Abfrage, und der genaue Standort wird nie verwendet. Wetter wird 1 Stunde gecacht, Seeing 3 Stunden.
+Abfragen laufen pro Rasterzelle von 0,1° (etwa 11 km): Nutzer in der Nähe teilen sich eine Abfrage, und der genaue Standort wird nie verwendet. Wetter wird 1 Stunde gecacht, Seeing 3 Stunden, Raketenstarts 30 Minuten (Launch Library erlaubt ohne Key nur 15 Anfragen pro Stunde).
 
 Beispiel: Score für selbst gelieferte Bedingungen berechnen
 
@@ -103,5 +106,6 @@ curl -X POST http://localhost:8080/api/v1/score/preview \
 - [x] Phase 2 – Score-API: Open-Meteo, 7Timer, Astronomy Engine, Caching
 - [ ] Phase 2b – Deployment auf VPS, OpenAPI-Doku, Redis statt In-Memory-Cache
 - [x] Phase 3 – App-MVP in .NET MAUI (Android)
-- [ ] Phase 4 – Weltraum-Kalender und Push-Benachrichtigungen
+- [x] Phase 4a – Weltraum-Kalender in API und App
+- [ ] Phase 4b – Erinnerungen und Push-Benachrichtigungen
 - [ ] Phase 5 – Web-Demo, Widget, Feinschliff

@@ -18,6 +18,7 @@ public static class MauiProgram
         builder.Services.AddSingleton<IPlaceRepository, PreferencesPlaceRepository>();
         builder.Services.AddSingleton<ILocationService, MauiLocationService>();
         builder.Services.AddSingleton(TimeZoneInfo.Local);
+        builder.Services.AddSingleton(TimeProvider.System);
 
         // API
         builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(20) });
@@ -27,10 +28,12 @@ public static class MauiProgram
         // ViewModels und Seiten
         builder.Services.AddTransient<TonightViewModel>();
         builder.Services.AddTransient<WeekViewModel>();
+        builder.Services.AddTransient<CalendarViewModel>();
         builder.Services.AddTransient<PlacesViewModel>();
         builder.Services.AddTransient<SettingsViewModel>();
         builder.Services.AddTransient<TonightPage>();
         builder.Services.AddTransient<WeekPage>();
+        builder.Services.AddTransient<CalendarPage>();
         builder.Services.AddTransient<PlacesPage>();
         builder.Services.AddTransient<SettingsPage>();
 
