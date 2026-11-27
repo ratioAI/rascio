@@ -1,12 +1,14 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Rascio.Api/Rascio.Api.csproj" />
+    <Project Path="src/Rascio.App.Core/Rascio.App.Core.csproj" />
     <Project Path="src/Rascio.Contracts/Rascio.Contracts.csproj" />
     <Project Path="src/Rascio.Domain/Rascio.Domain.csproj" />
     <Project Path="src/Rascio.Infrastructure/Rascio.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Rascio.Api.IntegrationTests/Rascio.Api.IntegrationTests.csproj" />
+    <Project Path="tests/Rascio.App.Core.Tests/Rascio.App.Core.Tests.csproj" />
     <Project Path="tests/Rascio.Domain.Tests/Rascio.Domain.Tests.csproj" />
     <Project Path="tests/Rascio.Infrastructure.Tests/Rascio.Infrastructure.Tests.csproj" />
   </Folder>
