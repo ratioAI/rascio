@@ -1,3 +1,4 @@
+using Rascio.Domain.Forecast;
 using Rascio.Domain.Scoring;
 
 namespace Rascio.Api.Scoring;
@@ -29,6 +30,8 @@ public static class ScoringSetup
         services.AddSingleton(weights);
         services.AddSingleton<ScoreCalculator>();
         services.AddSingleton<NightScorer>();
+        services.AddTransient<ForecastService>();
+        services.AddSingleton(TimeProvider.System);
         return services;
     }
 }

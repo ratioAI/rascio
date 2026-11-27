@@ -8,5 +8,6 @@
   <Folder Name="/tests/">
     <Project Path="tests/Rascio.Api.IntegrationTests/Rascio.Api.IntegrationTests.csproj" />
     <Project Path="tests/Rascio.Domain.Tests/Rascio.Domain.Tests.csproj" />
+    <Project Path="tests/Rascio.Infrastructure.Tests/Rascio.Infrastructure.Tests.csproj" />
   </Folder>
 </Solution>
