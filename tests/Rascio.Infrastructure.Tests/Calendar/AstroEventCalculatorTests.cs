@@ -11,7 +11,7 @@ public class AstroEventCalculatorTests
     private static DateTimeOffset Utc(int y, int m, int d, int h = 0, int min = 0) => new(y, m, d, h, min, 0, TimeSpan.Zero);
 
     private SkyEvent Single(SkyEventType type, DateTimeOffset from, DateTimeOffset to) =>
-        Assert.Single(_calculator.GetEvents(from, to).Where(e => e.Type == type));
+        Assert.Single(_calculator.GetEvents(from, to), e => e.Type == type);
 
     [Fact]
     public void Finds_total_lunar_eclipse_of_7_september_2025()
@@ -51,8 +51,8 @@ public class AstroEventCalculatorTests
     [Fact]
     public void Finds_jupiter_opposition_of_january_2026()
     {
-        var opposition = Assert.Single(_calculator.GetEvents(Utc(2025, 12, 1), Utc(2026, 2, 1))
-            .Where(e => e.Type == SkyEventType.Opposition && e.Title.StartsWith("Jupiter")));
+        var opposition = Assert.Single(_calculator.GetEvents(Utc(2025, 12, 1), Utc(2026, 2, 1)),
+            e => e.Type == SkyEventType.Opposition && e.Title.StartsWith("Jupiter"));
 
         Assert.Equal("Jupiter in Opposition", opposition.Title);
         Assert.InRange(opposition.Start, Utc(2026, 1, 8), Utc(2026, 1, 12));

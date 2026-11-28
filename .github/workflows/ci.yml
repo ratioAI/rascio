@@ -19,6 +19,7 @@ jobs:
       # Die Schleife laeuft immer durch, damit ein roter Test die anderen Projekte nicht verdeckt.
       - name: Tests
         run: |
+          set -o pipefail  # sonst verschluckt "| tee" den Exit-Code von dotnet test
           failed=0
           for project in tests/*/*.csproj; do
             dotnet test "$project" -c Release --logger GitHubActions \
