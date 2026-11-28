@@ -45,6 +45,8 @@
                            IsVisible="{Binding ErrorMessage, Converter={StaticResource IsNotNull}}" />
                     <Label Text="{Binding LaunchesHint}" Style="{StaticResource Caption}"
                            IsVisible="{Binding LaunchesHint, Converter={StaticResource IsNotNull}}" />
+                    <Label Text="{Binding StatusMessage}" TextColor="{StaticResource Accent}"
+                           IsVisible="{Binding StatusMessage, Converter={StaticResource IsNotNull}}" />
                     <Label Text="{Binding EmptyMessage}" Style="{StaticResource Caption}"
                            IsVisible="{Binding EmptyMessage, Converter={StaticResource IsNotNull}}" />
                 </VerticalStackLayout>
@@ -53,7 +55,7 @@
             <CollectionView.ItemTemplate>
                 <DataTemplate x:DataType="vm:EventItem">
                     <Border Style="{StaticResource Card}" Margin="0,0,0,10">
-                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" RowSpacing="6">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="6">
                             <Border Padding="8,2" StrokeShape="RoundRectangle 8" StrokeThickness="0" HorizontalOptions="Start"
                                     BackgroundColor="{StaticResource SurfaceRaised}">
                                 <Label Text="{Binding TypeLabel}" FontSize="12" TextColor="{StaticResource Accent}" />
@@ -69,6 +71,18 @@
                             </Label>
                             <Label Grid.Row="1" Grid.ColumnSpan="2" Text="{Binding Title}" FontAttributes="Bold" FontSize="17" />
                             <Label Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding Description}" Style="{StaticResource Caption}" />
+                            <Button Grid.Row="3" Grid.ColumnSpan="2" HorizontalOptions="Start" Margin="0,4,0,0"
+                                    Text="Erinnern" Style="{StaticResource SecondaryButton}" Padding="12,6" FontSize="13"
+                                    Command="{Binding ToggleReminderCommand, Source={RelativeSource AncestorType={x:Type vm:CalendarViewModel}}, x:DataType=vm:CalendarViewModel}"
+                                    CommandParameter="{Binding .}">
+                                <Button.Triggers>
+                                    <DataTrigger TargetType="Button" Binding="{Binding HasReminder}" Value="True">
+                                        <Setter Property="Text" Value="Erinnerung an ✓" />
+                                        <Setter Property="BackgroundColor" Value="{StaticResource Accent}" />
+                                        <Setter Property="TextColor" Value="{StaticResource Night}" />
+                                    </DataTrigger>
+                                </Button.Triggers>
+                            </Button>
                         </Grid>
                     </Border>
                 </DataTemplate>

@@ -31,9 +31,15 @@ public static class ScoreText
     public static string Window(DateTimeOffset start, DateTimeOffset end, TimeZoneInfo zone) =>
         $"{Time(start, zone)}–{Time(end, zone)} Uhr";
 
+    // Eigene Kuerzel: die Kultur-Daten (ICU) unterscheiden sich je nach System ("So" oder "So.").
+    private static readonly string[] Weekdays = ["So.", "Mo.", "Di.", "Mi.", "Do.", "Fr.", "Sa."];
+
     /// <summary>Wochentag und Datum des Abends, an dem die Nacht beginnt, z. B. "Fr. 27.11.".</summary>
-    public static string Day(DateTimeOffset nightStart, TimeZoneInfo zone) =>
-        TimeZoneInfo.ConvertTime(nightStart, zone).ToString("ddd dd.MM.", German);
+    public static string Day(DateTimeOffset nightStart, TimeZoneInfo zone)
+    {
+        var local = TimeZoneInfo.ConvertTime(nightStart, zone);
+        return $"{Weekdays[(int)local.DayOfWeek]} {local.ToString("dd.MM.", German)}";
+    }
 }
 
 public sealed record BortleOption(int Value, string Label);

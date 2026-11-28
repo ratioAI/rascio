@@ -1,5 +1,6 @@
 using Rascio.App.Core.Api;
 using Rascio.App.Core.Places;
+using Rascio.App.Core.Reminders;
 using Rascio.App.Core.ViewModels;
 using Rascio.App.Pages;
 using Rascio.App.Services;
@@ -19,6 +20,13 @@ public static class MauiProgram
         builder.Services.AddSingleton<ILocationService, MauiLocationService>();
         builder.Services.AddSingleton(TimeZoneInfo.Local);
         builder.Services.AddSingleton(TimeProvider.System);
+
+        // Erinnerungen: lokal auf dem Geraet geplant
+        builder.Services.AddSingleton<IReminderStore, PreferencesReminderStore>();
+#if ANDROID
+        builder.Services.AddSingleton<INotificationScheduler, Notifications.AndroidNotificationScheduler>();
+#endif
+        builder.Services.AddSingleton<ReminderService>();
 
         // API
         builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(20) });

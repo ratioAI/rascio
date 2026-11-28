@@ -47,9 +47,7 @@ public class ScoreTextTests
     {
         var friday = new DateTimeOffset(2026, 11, 27, 15, 0, 0, TimeSpan.Zero);
 
-        var text = ScoreText.Day(friday, Samples.Berlin);
-
-        Assert.StartsWith("Fr", text);
-        Assert.EndsWith("27.11.", text);
+        // Feste Kuerzel statt Kultur-Daten: ICU liefert je nach System "Fr" oder "Fr.".
+        Assert.Equal("Fr. 27.11.", ScoreText.Day(friday, Samples.Berlin));
     }
 }
