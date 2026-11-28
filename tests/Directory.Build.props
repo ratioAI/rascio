@@ -1,0 +1,6 @@
+<Project>
+  <!-- Gilt fuer alle Testprojekte: fehlgeschlagene Tests erscheinen in GitHub als Annotation am Code. -->
+  <ItemGroup>
+    <PackageReference Include="GitHubActionsTestLogger" Version="3.0.5" PrivateAssets="all" />
+  </ItemGroup>
+</Project>
