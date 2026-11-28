@@ -3,12 +3,25 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Rascio.App.Core.Api;
 using Rascio.App.Core.Formatting;
+using Rascio.App.Core.Reminders;
 using Rascio.Contracts.Calendar;
 
 namespace Rascio.App.Core.ViewModels;
 
-/// <summary>Ein Eintrag der Kalenderliste, fertig fuer die Anzeige.</summary>
-public sealed record EventItem(string DayText, string TimeText, string Title, string Description, string TypeLabel, string Type);
+/// <summary>Ein Eintrag der Kalenderliste, fertig fuer die Anzeige. HasReminder aendert sich live.</summary>
+public sealed class EventItem(SkyEventDto source, string dayText, string timeText, string typeLabel) : ObservableObject
+{
+    private bool _hasReminder;
+
+    public SkyEventDto Source { get; } = source;
+    public string DayText { get; } = dayText;
+    public string TimeText { get; } = timeText;
+    public string Title => Source.Title;
+    public string Description => Source.Description;
+    public string TypeLabel { get; } = typeLabel;
+    public string Type => Source.Type;
+    public bool HasReminder { get => _hasReminder; set => SetProperty(ref _hasReminder, value); }
+}
 
 /// <summary>Filter-Chip. Types null bedeutet alle Typen.</summary>
 public sealed record CalendarFilter(string Label, IReadOnlySet<string>? Types);
@@ -19,6 +32,7 @@ public sealed class CalendarViewModel : ObservableObject
     public const int DaysAhead = 90;
 
     private readonly IRascioApi _api;
+    private readonly ReminderService _reminders;
     private readonly TimeZoneInfo _zone;
     private readonly TimeProvider _clock;
     private List<SkyEventDto> _all = [];
@@ -28,14 +42,17 @@ public sealed class CalendarViewModel : ObservableObject
     private string? _errorMessage;
     private string? _emptyMessage;
     private string? _launchesHint;
+    private string? _statusMessage;
 
-    public CalendarViewModel(IRascioApi api, TimeZoneInfo zone, TimeProvider clock)
+    public CalendarViewModel(IRascioApi api, ReminderService reminders, TimeZoneInfo zone, TimeProvider clock)
     {
         _api = api;
+        _reminders = reminders;
         _zone = zone;
         _clock = clock;
         _selectedFilter = Filters[0];
         RefreshCommand = new AsyncRelayCommand(RefreshAsync);
+        ToggleReminderCommand = new AsyncRelayCommand<EventItem>(ToggleReminderAsync);
     }
 
     public IReadOnlyList<CalendarFilter> Filters { get; } =
@@ -49,6 +66,7 @@ public sealed class CalendarViewModel : ObservableObject
     ];
 
     public IAsyncRelayCommand RefreshCommand { get; }
+    public IAsyncRelayCommand<EventItem> ToggleReminderCommand { get; }
     public ObservableCollection<EventItem> Events { get; } = [];
 
     public CalendarFilter SelectedFilter
@@ -65,6 +83,7 @@ public sealed class CalendarViewModel : ObservableObject
     public string? ErrorMessage { get => _errorMessage; private set => SetProperty(ref _errorMessage, value); }
     public string? EmptyMessage { get => _emptyMessage; private set => SetProperty(ref _emptyMessage, value); }
     public string? LaunchesHint { get => _launchesHint; private set => SetProperty(ref _launchesHint, value); }
+    public string? StatusMessage { get => _statusMessage; private set => SetProperty(ref _statusMessage, value); }
 
     private async Task RefreshAsync()
     {
@@ -76,6 +95,7 @@ public sealed class CalendarViewModel : ObservableObject
             var calendar = await _api.GetEventsAsync(from, from.AddDays(DaysAhead), CancellationToken.None);
 
             _all = calendar.Events.ToList();
+            _reminders.Sync(_all); // verschobene Starts nachziehen, alte Erinnerungen vergessen
             LaunchesHint = calendar.LaunchesAvailable ? null : "Raketenstarts sind gerade nicht verfügbar.";
             ApplyFilter();
         }
@@ -105,17 +125,33 @@ public sealed class CalendarViewModel : ObservableObject
             : null;
     }
 
+    private async Task ToggleReminderAsync(EventItem? item)
+    {
+        if (item is null) return;
+
+        var result = await _reminders.ToggleAsync(item.Source);
+        item.HasReminder = _reminders.IsSet(item.Source.Id);
+        StatusMessage = result.Outcome switch
+        {
+            ReminderOutcome.Set when result.NotifyAt is { } at =>
+                $"Erinnerung kommt {ScoreText.Day(at, _zone)} um {ScoreText.Time(at, _zone)} Uhr.",
+            ReminderOutcome.Removed => "Erinnerung entfernt.",
+            ReminderOutcome.PermissionDenied =>
+                "Benachrichtigungen sind nicht erlaubt. Bitte in den Android-Einstellungen für Rascio erlauben.",
+            _ => "Dafür ist es zu spät: das Ereignis beginnt gleich.",
+        };
+    }
+
     private EventItem ToItem(SkyEventDto e)
     {
         // Meteorschauer haben kein genaues Maximum: angezeigt wird die Nacht, ohne Uhrzeit.
-        if (e.Type == "MeteorShower")
-        {
-            var date = e.Start.UtcDateTime.ToString("dd.MM.", System.Globalization.CultureInfo.InvariantCulture);
-            return new EventItem($"Nacht zum {date}", "", e.Title, e.Description, TypeLabel(e.Type), e.Type);
-        }
+        var item = e.Type == "MeteorShower"
+            ? new EventItem(e, $"Nacht zum {e.Start.UtcDateTime.ToString("dd.MM.", System.Globalization.CultureInfo.InvariantCulture)}",
+                "", TypeLabel(e.Type))
+            : new EventItem(e, ScoreText.Day(e.Start, _zone), $"{ScoreText.Time(e.Start, _zone)} Uhr", TypeLabel(e.Type));
 
-        return new EventItem(ScoreText.Day(e.Start, _zone), $"{ScoreText.Time(e.Start, _zone)} Uhr",
-            e.Title, e.Description, TypeLabel(e.Type), e.Type);
+        item.HasReminder = _reminders.IsSet(e.Id);
+        return item;
     }
 
     private static string TypeLabel(string type) => type switch
