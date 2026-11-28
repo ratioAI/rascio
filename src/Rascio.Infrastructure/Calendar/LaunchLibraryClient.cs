@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Polly.Timeout;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Rascio.Domain.Calendar;
@@ -22,7 +23,7 @@ public sealed class LaunchLibraryClient(HttpClient http, ILogger<LaunchLibraryCl
             using var json = JsonDocument.Parse(body);
             return new LaunchFeed(Parse(json.RootElement), Available: true);
         }
-        catch (Exception ex) when (ex is HttpRequestException or JsonException or FormatException or KeyNotFoundException
+        catch (Exception ex) when (ex is HttpRequestException or TimeoutRejectedException or JsonException or FormatException or KeyNotFoundException
                                    || (ex is TaskCanceledException && !ct.IsCancellationRequested))
         {
             logger.LogWarning(ex, "Launch Library nicht erreichbar, Kalender ohne Raketenstarts");

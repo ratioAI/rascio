@@ -68,6 +68,8 @@ Die Logik steckt in `Rascio.App.Core` und ist ohne Gerät testbar; `Rascio.App` 
 
 ## Endpunkte
 
+Interaktive API-Doku: `/scalar` (OpenAPI-Dokument unter `/openapi/v1.json`).
+
 | Methode | Pfad | Antwort |
 | --- | --- | --- |
 | GET | `/api/v1/score?lat=&lon=&bortle=` | Nacht-Score für heute Nacht mit Stundenverlauf und Begründung |
@@ -92,6 +94,8 @@ curl "http://localhost:8080/api/v1/score?lat=51.34&lon=12.37&bortle=4"
 | [Launch Library 2](https://thespacedevs.com/llapi) | Raketenstarts | Kalender ohne Starts, `launchesAvailable: false` |
 | Katalog der [IMO](https://www.imo.net) | die großen Meteorschauer | fest im Code, kein Ausfall möglich |
 
+Jede Quelle ist mit Polly abgesichert: Timeout pro Versuch, Wiederholversuche mit Backoff und Circuit Breaker. Launch Library wird wegen des knappen Limits höchstens einmal erneut gefragt.
+
 Abfragen laufen pro Rasterzelle von 0,1° (etwa 11 km): Nutzer in der Nähe teilen sich eine Abfrage, und der genaue Standort wird nie verwendet. Wetter wird 1 Stunde gecacht, Seeing 3 Stunden, Raketenstarts 30 Minuten (Launch Library erlaubt ohne Key nur 15 Anfragen pro Stunde).
 
 Beispiel: Score für selbst gelieferte Bedingungen berechnen
@@ -102,11 +106,16 @@ curl -X POST http://localhost:8080/api/v1/score/preview \
   -d '{"bortle":4,"hours":[{"time":"2026-12-09T23:00:00Z","sunAltitude":-30,"moonAltitude":-10,"moonIllumination":0,"cloudLow":0,"cloudMid":0,"cloudHigh":0,"humidity":60,"windKmh":5,"seeing":2,"transparency":2}]}'
 ```
 
+## Architekturentscheidungen
+
+Die wichtigsten Entscheidungen sind kurz begründet in [docs/adr](docs/adr/README.md): Monolith, Rasterzellen, lokale Astronomie, Cache, lokale Erinnerungen, durchgehend C#.
+
 ## Stand
 
 - [x] Phase 1 – Fundament: Solution, Score-Engine mit Tests, Docker Compose, CI
 - [x] Phase 2 – Score-API: Open-Meteo, 7Timer, Astronomy Engine, Caching
-- [ ] Phase 2b – Deployment auf VPS, OpenAPI-Doku, Redis statt In-Memory-Cache
+- [x] Phase 2b – OpenAPI-Doku mit Scalar, Polly-Wiederholversuche, Architekturentscheidungen
+- [ ] Phase 2c – Deployment auf VPS mit HTTPS
 - [x] Phase 3 – App-MVP in .NET MAUI (Android)
 - [x] Phase 4a – Weltraum-Kalender in API und App
 - [x] Phase 4b – Erinnerungen an Kalender-Ereignisse (lokal, ohne Server)

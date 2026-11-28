@@ -15,11 +15,18 @@ public static class ScoreEndpoints
     {
         var group = app.MapGroup("/api/v1/score").WithTags("Score");
 
-        group.MapGet("/", Tonight);
-        group.MapGet("/week", Week);
+        group.MapGet("/", Tonight)
+            .WithSummary("Score für heute Nacht")
+            .WithDescription("Nacht-Score 0–100 für den Ort mit Stundenverlauf, bestem 2-Stunden-Fenster und Begründung. " +
+                             "Koordinaten werden auf 0,1° gerundet. bortle (1–9) ist optional, Standard 4.");
+        group.MapGet("/week", Week)
+            .WithSummary("Die nächsten 7 Nächte")
+            .WithDescription("Kurzfassung der kommenden Nächte, solange die Wettervorhersage reicht.");
 
         // Rechnet einen Score aus selbst gelieferten Bedingungen, ohne externe Quellen.
-        group.MapPost("/preview", Preview);
+        group.MapPost("/preview", Preview)
+            .WithSummary("Score aus eigenen Bedingungen")
+            .WithDescription("Rechnet den Score für selbst gelieferte Stundenwerte, ohne externe Quellen. Zum Ausprobieren der Formel.");
 
         return app;
     }
