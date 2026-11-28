@@ -22,8 +22,11 @@ jobs:
           failed=0
           for project in tests/*/*.csproj; do
             dotnet test "$project" -c Release --logger GitHubActions \
-              --collect:"XPlat Code Coverage" --results-directory coverage || failed=1
+              --collect:"XPlat Code Coverage" --results-directory coverage 2>&1 | tee -a test-output.log || failed=1
           done
+          # Build- und Paketfehler zusaetzlich als Annotation, damit sie ohne Log sichtbar sind.
+          grep -hoE "(error|warning) (CS|NU|MSB)[0-9]+: [^[]*" test-output.log | sort -u | head -20 \
+            | sed 's/^/::error::/' || true
           exit $failed
 
       - name: Coverage hochladen
