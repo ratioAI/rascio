@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using Polly.Timeout;
 using Rascio.Domain.Geo;
 using Rascio.Domain.Weather;
 
@@ -19,7 +20,18 @@ public sealed class OpenMeteoClient(HttpClient http) : IWeatherSource
         var url = string.Create(CultureInfo.InvariantCulture,
             $"v1/forecast?latitude={cell.Latitude:0.0}&longitude={cell.Longitude:0.0}&hourly={HourlyFields}&timezone=UTC&forecast_days=8");
 
-        using var response = await http.GetAsync(url, ct);
+        HttpResponseMessage response;
+        try
+        {
+            response = await http.GetAsync(url, ct);
+        }
+        catch (TimeoutRejectedException ex)
+        {
+            // Alle Wiederholversuche ausgeschoepft: fuer den Rest der App ist das ein normaler Ausfall.
+            throw new HttpRequestException("Open-Meteo hat nicht rechtzeitig geantwortet.", ex);
+        }
+
+        using var _ = response;
         response.EnsureSuccessStatusCode();
 
         await using var stream = await response.Content.ReadAsStreamAsync(ct);

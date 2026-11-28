@@ -1,4 +1,5 @@
 using System.Net;
+using Polly.Timeout;
 using Microsoft.Extensions.Logging.Abstractions;
 using Rascio.Domain.Geo;
 using Rascio.Infrastructure.Weather;
@@ -83,5 +84,14 @@ public class SevenTimerClientTests
         Assert.Contains("lat=51.3", query);
         Assert.Contains("lon=12.4", query);
         Assert.Contains("output=json", query);
+    }
+
+    [Fact]
+    public async Task Timeout_after_retries_falls_back_to_empty_list()
+    {
+        var points = await Client(FakeHttpHandler.Throws(new TimeoutRejectedException()))
+            .GetForecastAsync(Leipzig, CancellationToken.None);
+
+        Assert.Empty(points);
     }
 }

@@ -1,4 +1,5 @@
 using System.Net;
+using Polly.Timeout;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
 using Rascio.Domain.Calendar;
@@ -108,5 +109,13 @@ public class LaunchLibraryClientTests
 
         Assert.Equal(2, calls);
         Assert.True(third.Available);
+    }
+
+    [Fact]
+    public async Task Timeout_after_retries_marks_launches_unavailable()
+    {
+        var feed = await Client(FakeHttpHandler.Throws(new TimeoutRejectedException())).GetUpcomingAsync(CancellationToken.None);
+
+        Assert.False(feed.Available);
     }
 }
