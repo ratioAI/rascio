@@ -15,11 +15,19 @@ Die Anmeldung bei Azure läuft per OIDC: GitHub weist sich bei jedem Lauf mit ei
 
 **Voraussetzung:** Der PR mit diesem Ordner ist gemergt, und die CI auf `main` ist grün. Der Job `deploy` wird dabei übersprungen, solange die Variablen aus Schritt 4 fehlen.
 
+Die Schritte 4 bis 6 am besten in einem Rutsch erledigen: Sobald die Variablen gesetzt sind, versucht jeder Push auf `main` ein Deployment. Bis Schritt 6 die App angelegt hat, schlägt der Job `deploy` dann fehl. Das schadet nichts, ist aber rot.
+
 Die Befehle laufen in der **Azure Cloud Shell**: im [Azure-Portal](https://portal.azure.com) oben rechts auf das Symbol `>_` klicken und **Bash** wählen. Installieren musst du nichts.
+- Beim ersten Start fragt die Cloud Shell nach Speicher. **Kein Speicherkonto erforderlich** wählen: Ein Speicherkonto kostet ein paar Cent im Monat und wird hier nicht gebraucht.
+- Nach 20 Minuten ohne Eingabe beendet sich die Cloud Shell, und gesetzte Variablen wie `$APP_ID` sind weg. Wie du sie zurückholst, steht in Schritt 4.
 
 ### 1. Azure-Konto und Ressourcenanbieter
 
-Ein Azure-Konto mit Abonnement anlegen, zum Beispiel das kostenlose Konto oder „Pay-As-You-Go“. Dann in der Cloud Shell:
+Ein Azure-Konto mit Abonnement **„Pay-As-You-Go“** (nutzungsbasierte Bezahlung) anlegen.
+- Das kostenlose Azure-Konto taugt nur als Einstieg: Nach 30 Tagen oder verbrauchtem Startguthaben wird es deaktiviert, und die API geht offline, wenn du es nicht im Portal auf „Pay-As-You-Go“ umstellst.
+- Das Umstellen kostet nichts. Die monatlichen Gratiskontingente für Container Apps und Log Analytics gelten weiter, deshalb bleibt die Rechnung bei 0 €.
+
+Dann in der Cloud Shell:
 
 ```bash
 az provider register --namespace Microsoft.App
@@ -61,11 +69,14 @@ az role assignment create --assignee-object-id "$SP_ID" --assignee-principal-typ
   --role Contributor --scope "$(az group show --name rg-rascio --query id -o tsv)"
 ```
 
-Meldet der letzte Befehl, dass es den Principal nicht gibt, ist Azure noch nicht so weit. Eine Minute warten und ihn wiederholen.
+Meldet einer der Befehle nach `az ad app create`, dass es die App oder den Principal nicht gibt, ist Azure noch nicht so weit. Eine Minute warten und den Befehl wiederholen.
 
 ### 4. IDs als GitHub-Variablen eintragen
 
 ```bash
+# Falls die Cloud Shell zwischendurch neu gestartet ist:
+APP_ID=$(az ad app list --display-name github-rascio-deploy --query "[0].appId" -o tsv)
+
 echo "AZURE_CLIENT_ID       $APP_ID"
 az account show --query "{AZURE_TENANT_ID: tenantId, AZURE_SUBSCRIPTION_ID: id}" -o table
 ```
@@ -84,11 +95,13 @@ Azure lädt das Image ohne Anmeldung aus der GitHub Container Registry. Dafür m
 1. Auf GitHub die Organisation **ratioAI** öffnen → **Packages** → **rascio-api**.
 2. **Package settings** → **Danger Zone** → **Change visibility** → **Public**.
 
+**Achtung, nicht umkehrbar:** Ein öffentliches Paket lässt sich laut GitHub nicht wieder privat machen. Das Image enthält nur die gebaute API, die ohnehin Open Source ist, und keine Zugangsdaten.
+
 Fehlt die Option, erlaubt die Organisation keine öffentlichen Pakete. Das lässt sich in den Einstellungen der Organisation unter **Packages** ändern.
 
 ### 6. Erster Deploy
 
-Auf GitHub: **Actions → Infrastruktur → Run workflow** (Branch `main`).
+Auf GitHub: **Actions → Infrastruktur → Run workflow** (Branch `main`). Vorher prüfen, dass der letzte CI-Lauf auf `main` grün ist: Er baut das Image, das hier eingespielt wird. Fehlt es, schlägt der Lauf fehl.
 
 Der Lauf legt Log Analytics, die Umgebung und die Container App an und dauert einige Minuten. Am Ende stehen in seiner **Zusammenfassung** zwei Werte:
 - die Azure-Adresse der App für den CNAME-Eintrag;
@@ -122,13 +135,23 @@ nslookup -type=TXT asuid.rascio.fink-alexander.de
 curl https://rascio.fink-alexander.de/health
 ```
 
-Antwortet das mit `Healthy`, ist die Einrichtung fertig. Bricht der Lauf ab, weil Azure die Domain nicht prüfen konnte, sind die DNS-Einträge noch nicht überall angekommen. Etwas warten und den Lauf wiederholen.
+Antwortet das mit `Healthy`, ist die Einrichtung fertig. Bricht der Lauf ab, weil Azure die Domain nicht prüfen konnte, sind die DNS-Einträge noch nicht überall angekommen. Etwas warten und **Run workflow** neu starten.
+
+Nicht **Re-run** nehmen: Ein Re-run spielt das Image des alten Laufs ein. Wurde inzwischen etwas gemergt, läuft danach wieder die ältere Version.
+
+**Optional, Rate-Limit pro Nutzer prüfen:** Die Tests können den Azure-Eingang nur nachbilden. Ob das Limit pro Nutzer greift, zeigt dieser Versuch:
+
+```bash
+for i in $(seq 61); do curl -s -o /dev/null -w "%{http_code} " https://rascio.fink-alexander.de/api/v1/events; done
+```
+
+Die letzte Antwort muss `429` sein. Danach eine Anfrage aus einem anderen Netz, etwa im Handy-Browser über mobile Daten, an `https://rascio.fink-alexander.de/api/v1/events`: Sie muss Daten liefern. Kommt auch dort „zu viele Anfragen“, teilen sich alle Nutzer ein Limit, und die Auswertung von `X-Forwarded-For` greift nicht.
 
 ## Im Betrieb
 
 **Neue Versionen:** Jeder Merge auf `main` baut ein Image mit dem Commit-SHA als Tag. Der Job `deploy` setzt die Container App darauf.
 
-**Änderungen an `infra/`:** Nach dem Merge **Actions → Infrastruktur → Run workflow** starten. Dabei wird die Domain kurz ohne Zertifikat gebunden und dann wieder mit. HTTPS über die eigene Domain kann also für ein, zwei Minuten ausfallen.
+**Änderungen an `infra/`:** Nach dem Merge warten, bis die CI auf `main` grün ist, dann **Actions → Infrastruktur → Run workflow** starten, nicht Re-run. Dabei wird die Domain kurz ohne Zertifikat gebunden und dann wieder mit. HTTPS über die eigene Domain kann also für ein, zwei Minuten ausfallen.
 
 **Kaltstart:** Ohne Anfragen fährt die App auf null herunter. Die erste Anfrage danach braucht einige Sekunden. Dauerhaft laufen lassen: in [`app.bicep`](app.bicep) `minReplicas: 1` setzen und `infra.yml` starten. Das kostet dann laufend Geld.
 
@@ -136,7 +159,10 @@ Antwortet das mit `Healthy`, ist die Einrichtung fertig. Bricht der Lauf ab, wei
 
 **Logs:** Im Portal die Container App `ca-rascio-api` → **Protokollstream**. Log Analytics behält Logs 30 Tage, höchstens 0,15 GB pro Tag.
 
-**Alles abbauen:** `az group delete --name rg-rascio` entfernt alle Ressourcen. Die DNS-Einträge bei one.com danach von Hand löschen.
+**Alles abbauen:**
+- `az group delete --name rg-rascio` entfernt alle Ressourcen.
+- `az ad app delete --id "$(az ad app list --display-name github-rascio-deploy --query "[0].appId" -o tsv)"` entfernt den Zugang für GitHub.
+- Die DNS-Einträge bei one.com und die vier GitHub-Variablen danach von Hand löschen.
 
 ## Wenn etwas nicht klappt
 
