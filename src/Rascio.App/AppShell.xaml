@@ -10,10 +10,10 @@
        Shell.TabBarTitleColor="{StaticResource Accent}"
        Shell.TabBarUnselectedColor="{StaticResource Muted}">
     <TabBar>
-        <ShellContent Title="Heute" ContentTemplate="{DataTemplate pages:TonightPage}" Route="tonight" />
-        <ShellContent Title="Woche" ContentTemplate="{DataTemplate pages:WeekPage}" Route="week" />
-        <ShellContent Title="Kalender" ContentTemplate="{DataTemplate pages:CalendarPage}" Route="calendar" />
-        <ShellContent Title="Orte" ContentTemplate="{DataTemplate pages:PlacesPage}" Route="places" />
-        <ShellContent Title="Mehr" ContentTemplate="{DataTemplate pages:SettingsPage}" Route="settings" />
+        <ShellContent Title="Heute" Icon="tab_tonight.png" ContentTemplate="{DataTemplate pages:TonightPage}" Route="tonight" />
+        <ShellContent Title="Woche" Icon="tab_week.png" ContentTemplate="{DataTemplate pages:WeekPage}" Route="week" />
+        <ShellContent Title="Kalender" Icon="tab_calendar.png" ContentTemplate="{DataTemplate pages:CalendarPage}" Route="calendar" />
+        <ShellContent Title="Orte" Icon="tab_places.png" ContentTemplate="{DataTemplate pages:PlacesPage}" Route="places" />
+        <ShellContent Title="Mehr" Icon="tab_more.png" ContentTemplate="{DataTemplate pages:SettingsPage}" Route="settings" />
     </TabBar>
 </Shell>

@@ -39,6 +39,7 @@ public sealed class TonightViewModel : ObservableObject
     private string? _seeingHint;
     private string? _reasonCaption;
     private string _factorsTitle = "";
+    private bool _hasFactors;
     private string? _errorMessage;
 
     public TonightViewModel(IRascioApi api, LocationResolver resolver, TimeZoneInfo zone)
@@ -65,6 +66,7 @@ public sealed class TonightViewModel : ObservableObject
     public string? SeeingHint { get => _seeingHint; private set => SetProperty(ref _seeingHint, value); }
     public string? ReasonCaption { get => _reasonCaption; private set => SetProperty(ref _reasonCaption, value); }
     public string FactorsTitle { get => _factorsTitle; private set => SetProperty(ref _factorsTitle, value); }
+    public bool HasFactors { get => _hasFactors; private set => SetProperty(ref _hasFactors, value); }
     public string? ErrorMessage { get => _errorMessage; private set => SetProperty(ref _errorMessage, value); }
 
     private async Task RefreshAsync()
@@ -96,6 +98,7 @@ public sealed class TonightViewModel : ObservableObject
             Factors.Clear();
             foreach (var f in WindowFactors(night.Hours.Where(InWindow).Select(h => h.Factors).ToList()))
                 Factors.Add(f);
+            HasFactors = Factors.Count > 0;
 
             HasData = true;
         }
@@ -135,5 +138,6 @@ public sealed class TonightViewModel : ObservableObject
         HasData = false;
         Hours.Clear();
         Factors.Clear();
+        HasFactors = false;
     }
 }

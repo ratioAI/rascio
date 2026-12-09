@@ -1,18 +1,27 @@
 using System.Globalization;
 using Rascio.App.Core.Formatting;
+using Rascio.App.Graphics;
 
 namespace Rascio.App.Converters;
 
 /// <summary>Score-Ampel: gruen, hellgruen, gelb, rot.</summary>
 public sealed class RatingToColorConverter : IValueConverter
 {
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) => value switch
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Palette.Rating(value is ScoreRating rating ? rating : ScoreRating.Poor);
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
+/// <summary>Farbe je Ereignistyp. Mit Parameter "bg" die blasse Variante fuer den Chip-Hintergrund.</summary>
+public sealed class EventTypeColorConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
-        ScoreRating.Excellent => Color.FromArgb("#34D399"),
-        ScoreRating.Good => Color.FromArgb("#A3E635"),
-        ScoreRating.Moderate => Color.FromArgb("#FBBF24"),
-        _ => Color.FromArgb("#F87171"),
-    };
+        var color = Palette.EventType(value as string);
+        return parameter as string == "bg" ? color.WithAlpha(0.18f) : color;
+    }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
         throw new NotSupportedException();

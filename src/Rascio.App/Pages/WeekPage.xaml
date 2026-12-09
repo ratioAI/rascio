@@ -2,6 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:Rascio.App.Core.ViewModels;assembly=Rascio.App.Core"
+             xmlns:controls="clr-namespace:Rascio.App.Controls"
              x:Class="Rascio.App.Pages.WeekPage"
              x:DataType="vm:WeekViewModel"
              Title="Woche">
@@ -25,7 +26,7 @@
                                 <Setter Property="StrokeThickness" Value="2" />
                             </DataTrigger>
                         </Border.Triggers>
-                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12">
+                        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12">
                             <Label Text="{Binding DayText}" FontAttributes="Bold" FontSize="17" />
                             <Label Grid.Row="1" Text="{Binding Reason}" Style="{StaticResource Caption}" />
                             <Label Grid.Row="2" Text="{Binding BestTimeText}" Style="{StaticResource Caption}" />
@@ -34,6 +35,9 @@
                                        TextColor="{Binding Rating, Converter={StaticResource RatingColor}}" />
                                 <Label Text="{Binding RatingLabel}" Style="{StaticResource Caption}" HorizontalOptions="End" />
                             </VerticalStackLayout>
+                            <!-- Mini-Verlauf der Nacht -->
+                            <controls:HourChart Grid.Row="3" Grid.ColumnSpan="2" Hours="{Binding Hours}" HeightRequest="30"
+                                                Margin="0,10,0,0" IsVisible="{Binding HasHours}" />
                         </Grid>
                     </Border>
                 </DataTemplate>

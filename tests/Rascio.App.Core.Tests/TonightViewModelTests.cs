@@ -71,6 +71,7 @@ public class TonightViewModelTests
         await vm.RefreshCommand.ExecuteAsync(null);
 
         Assert.Equal("Warum 57?", vm.FactorsTitle);
+        Assert.True(vm.HasFactors);
         Assert.Equal(["Dunkelheit", "Wolkenfrei", "Mondfrei", "Dunkler Ort", "Ruhige Luft", "Komfort"],
             vm.Factors.Select(f => f.Label));
         Assert.Equal([100, 100, 80, 80, 50, 95], vm.Factors.Select(f => f.Value));
@@ -86,6 +87,7 @@ public class TonightViewModelTests
 
         Assert.True(vm.HasData);
         Assert.Empty(vm.Factors);
+        Assert.False(vm.HasFactors);
     }
 
     [Fact]
