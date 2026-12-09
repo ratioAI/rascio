@@ -10,3 +10,4 @@ Kurze Begründungen für die wichtigsten Entscheidungen in Rascio. Jede Datei: K
 | [0004](0004-in-memory-cache.md) | In-Memory-Cache statt Redis |
 | [0005](0005-erinnerungen-lokal.md) | Erinnerungen lokal auf dem Handy statt per Push |
 | [0006](0006-c-sharp-durchgehend.md) | C# durchgehend: ASP.NET Core und .NET MAUI |
+| [0007](0007-azure-container-apps.md) | Azure Container Apps statt eigenem Server |
