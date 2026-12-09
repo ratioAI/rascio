@@ -38,6 +38,26 @@ public class NightScorerTests
     }
 
     [Fact]
+    public void Tie_prefers_the_darker_window()
+    {
+        // Komplett bewoelkte Nacht: alle Stunden 0. Die Daemmerung darf nicht gewinnen.
+        var twilight = new FactorValues(0, 0, 1, 1, 1, 1);
+        var dark = new FactorValues(1, 0, 1, 1, 1, 1);
+        var hours = new List<HourScore>
+        {
+            new(Dusk, 0, twilight, "Noch nicht dunkel genug"),
+            new(Dusk.AddHours(1), 0, twilight, "Noch nicht dunkel genug"),
+            new(Dusk.AddHours(2), 0, dark, "Bewölkt: 100 % Wolken"),
+            new(Dusk.AddHours(3), 0, dark, "Bewölkt: 100 % Wolken"),
+        };
+
+        var window = NightScorer.BestWindow(hours, windowHours: 2);
+
+        Assert.Equal(Dusk.AddHours(2), window.Start);
+        Assert.Equal("Bewölkt: 100 % Wolken", window.Reason);
+    }
+
+    [Fact]
     public void Best_window_with_fewer_hours_than_window_uses_all_hours()
     {
         var window = NightScorer.BestWindow(Hours(70), windowHours: 2);

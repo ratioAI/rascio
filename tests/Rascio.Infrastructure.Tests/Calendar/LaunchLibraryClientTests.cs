@@ -47,7 +47,7 @@ public class LaunchLibraryClientTests
         Assert.Equal("launch-e3df2ecd-c239-472f-95e4-2b89b4f75800", falcon.Id);
         Assert.Equal(SkyEventType.RocketLaunch, falcon.Type);
         Assert.Equal("Falcon 9 Block 5 | Starlink Group 10-5", falcon.Title);
-        Assert.Equal("SpaceX · Cape Canaveral SFS, FL, USA · Status: Go", falcon.Description);
+        Assert.Equal("Status: Go · SpaceX · Cape Canaveral SFS, FL, USA", falcon.Description);
         Assert.Equal(new DateTimeOffset(2026, 12, 10, 14, 30, 0, TimeSpan.Zero), falcon.Start);
     }
 

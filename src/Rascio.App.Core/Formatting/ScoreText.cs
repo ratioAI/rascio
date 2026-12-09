@@ -25,6 +25,11 @@ public static class ScoreText
         _ => "Schlecht",
     };
 
+    public const string PerfectReason = "Nahezu perfekte Bedingungen";
+
+    /// <summary>Ueberschrift ueber der Begruendung; entfaellt, wenn es nichts abzuziehen gibt.</summary>
+    public static string? ReasonCaption(string reason) => reason == PerfectReason ? null : "Größter Abzug";
+
     public static string Time(DateTimeOffset time, TimeZoneInfo zone) =>
         TimeZoneInfo.ConvertTime(time, zone).ToString("HH:mm", German);
 

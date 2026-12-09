@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="24" height="24" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+  <!-- Regler fuer Einstellungen -->
+  <path d="M3.5 7 H13 M19 7 H20.5 M3.5 17 H5 M11 17 H20.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" />
+  <circle cx="16" cy="7" r="2.6" fill="none" stroke="#FFFFFF" stroke-width="2" />
+  <circle cx="8" cy="17" r="2.6" fill="none" stroke="#FFFFFF" stroke-width="2" />
+</svg>

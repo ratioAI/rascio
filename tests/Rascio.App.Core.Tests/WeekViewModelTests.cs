@@ -37,6 +37,31 @@ public class WeekViewModelTests
     }
 
     [Fact]
+    public async Task Week_nights_carry_their_hourly_scores()
+    {
+        var vm = ViewModel(new FakeApi { Week = Samples.Week() });
+
+        await vm.RefreshCommand.ExecuteAsync(null);
+
+        var night = vm.Nights[0];
+        Assert.True(night.HasHours);
+        Assert.Equal([10, 80], night.Hours.Select(h => h.Score));
+        Assert.Equal(ScoreRating.Excellent, night.Hours[1].Rating);
+        Assert.All(night.Hours, h => Assert.False(h.Highlight));
+    }
+
+    [Fact]
+    public async Task Week_without_hourly_scores_has_no_bars()
+    {
+        var vm = ViewModel(new FakeApi { Week = Samples.Week() });
+
+        await vm.RefreshCommand.ExecuteAsync(null);
+
+        Assert.False(vm.Nights[1].HasHours);
+        Assert.Empty(vm.Nights[1].Hours);
+    }
+
+    [Fact]
     public async Task Error_is_shown()
     {
         var vm = ViewModel(new FakeApi { Error = new ApiException("kaputt") });

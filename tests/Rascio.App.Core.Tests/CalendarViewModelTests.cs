@@ -28,6 +28,18 @@ public class CalendarViewModelTests
     }
 
     [Fact]
+    public async Task Events_carry_a_type_glyph()
+    {
+        var vm = ViewModel(new FakeApi { Calendar = Samples.Calendar() });
+
+        await vm.RefreshCommand.ExecuteAsync(null);
+
+        Assert.Equal("🚀", vm.Events.Single(e => e.Type == "RocketLaunch").TypeGlyph);
+        Assert.Equal("☄️", vm.Events.Single(e => e.Type == "MeteorShower").TypeGlyph);
+        Assert.Equal("🌕", vm.Events.Single(e => e.Type == "FullMoon").TypeGlyph);
+    }
+
+    [Fact]
     public async Task Events_show_local_day_time_and_type()
     {
         var vm = ViewModel(new FakeApi { Calendar = Samples.Calendar() });

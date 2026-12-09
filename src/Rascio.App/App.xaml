@@ -10,6 +10,7 @@
                 <ResourceDictionary Source="Resources/Styles/Styles.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <conv:RatingToColorConverter x:Key="RatingColor" />
+            <conv:EventTypeColorConverter x:Key="EventTypeColor" />
             <conv:IsNotNullConverter x:Key="IsNotNull" />
             <conv:InverseBoolConverter x:Key="Not" />
             <conv:BortleIndexConverter x:Key="BortleIndex" />

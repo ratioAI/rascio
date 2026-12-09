@@ -58,13 +58,23 @@ dotnet run --project src/Rascio.Api
 
 ## App
 
-Fünf Seiten: **Heute** (Score, bestes Fenster, Stundenverlauf), **Woche** (7 Nächte, beste markiert), **Kalender** (Mond, Finsternisse, Meteore, Planeten, Raketenstarts mit Filter und Erinnerungen), **Orte** (GPS oder gespeicherte Orte mit eigener Bortle-Klasse) und **Mehr** (Einstellungen).
+Fünf Seiten: **Heute** (Score-Ring, bestes Fenster, „Warum 88?“ mit den sechs Faktoren, Stundenverlauf mit hervorgehobenem Fenster), **Woche** (7 Nächte mit Mini-Verlauf, beste markiert), **Kalender** (Mond, Finsternisse, Meteore, Planeten, Raketenstarts mit Typ-Farben, Filter und Erinnerungs-Glocke), **Orte** (GPS oder gespeicherte Orte mit eigener Bortle-Klasse) und **Mehr** (Einstellungen).
 
 Die Logik steckt in `Rascio.App.Core` und ist ohne Gerät testbar; `Rascio.App` enthält nur Seiten und Plattformdienste. Bei jedem Push auf `main` baut GitHub Actions die APK und veröffentlicht sie als Release.
 
 **Erinnerungen** laufen komplett auf dem Handy: `ReminderService` in `Rascio.App.Core` entscheidet über Zeitpunkt und Text (30 Minuten vorher, bei Meteorschauern am Vorabend um 21 Uhr), Android plant sie mit dem `AlarmManager`. Verschobene Raketenstarts werden beim nächsten Laden nachgezogen, nach einem Neustart plant ein Boot-Receiver alles neu.
 
 **Mit der API verbinden:** Solange die API nicht online ist, auf dem PC `docker compose up` starten und in der App unter *Einstellungen* die IP des PCs im WLAN eintragen, z. B. `http://192.168.0.10:8080`.
+
+### Screenshots
+
+<p>
+  <img src="docs/screenshots/heute.png" width="250" alt="Heute Nacht: Score 88 mit Ring, Faktoren und Stundenverlauf">
+  <img src="docs/screenshots/woche.png" width="250" alt="Die nächsten Nächte mit Mini-Verlauf pro Nacht">
+  <img src="docs/screenshots/kalender.png" width="250" alt="Weltraum-Kalender mit Raketenstarts und Geminiden">
+</p>
+
+Aufgenommen am 9. Dezember 2026 im Android-Emulator mit Live-Daten für den Calar Alto (Spanien, Bortle 2).
 
 ## Endpunkte
 
@@ -73,7 +83,7 @@ Interaktive API-Doku: `/scalar` (OpenAPI-Dokument unter `/openapi/v1.json`).
 | Methode | Pfad | Antwort |
 | --- | --- | --- |
 | GET | `/api/v1/score?lat=&lon=&bortle=` | Nacht-Score für heute Nacht mit Stundenverlauf und Begründung |
-| GET | `/api/v1/score/week?lat=&lon=&bortle=` | die nächsten 7 Nächte als Kurzfassung |
+| GET | `/api/v1/score/week?lat=&lon=&bortle=` | die nächsten 7 Nächte als Kurzfassung mit Stunden-Scores |
 | GET | `/api/v1/events?from=&to=&types=` | Weltraum-Kalender, Standard: die nächsten 90 Tage |
 | POST | `/api/v1/score/preview` | Score aus selbst gelieferten Bedingungen, ohne externe Quellen |
 | GET | `/health` | Zustand der API |
@@ -120,4 +130,5 @@ Die wichtigsten Entscheidungen sind kurz begründet in [docs/adr](docs/adr/READM
 - [x] Phase 4a – Weltraum-Kalender in API und App
 - [x] Phase 4b – Erinnerungen an Kalender-Ereignisse (lokal, ohne Server)
 - [ ] Phase 4c – Gute-Nacht-Alarm per Push (braucht VPS und Firebase)
-- [ ] Phase 5 – Web-Demo, Widget, Feinschliff
+- [x] Phase 5a – Feinschliff der App: Score-Ring, Faktoren, Stundenverlauf, Tab-Icons, aufgeräumter Kalender
+- [ ] Phase 5b – Web-Demo und Widget
