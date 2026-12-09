@@ -35,15 +35,23 @@ public sealed class NightScorer(ScoreCalculator calculator)
         var size = Math.Min(windowHours, hours.Count);
         var bestStart = 0;
         var bestSum = int.MinValue;
+        var bestDarkness = double.MinValue;
 
         for (var start = 0; start + size <= hours.Count; start++)
         {
             var sum = 0;
-            for (var i = start; i < start + size; i++) sum += hours[i].Score;
+            var darkness = 0.0;
+            for (var i = start; i < start + size; i++)
+            {
+                sum += hours[i].Score;
+                darkness += hours[i].Factors.Darkness;
+            }
 
-            if (sum > bestSum)
+            // Bei gleichem Score gewinnt das dunklere Fenster, sonst bliebe in bewoelkten Naechten die Daemmerung stehen.
+            if (sum > bestSum || (sum == bestSum && darkness > bestDarkness))
             {
                 bestSum = sum;
+                bestDarkness = darkness;
                 bestStart = start;
             }
         }
