@@ -95,7 +95,7 @@
                             </ImageButton>
                             <Label Grid.Row="1" Text="{Binding Title}" FontAttributes="Bold" FontSize="17" />
                             <Label Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding Description}" Style="{StaticResource Caption}"
-                                   MaxLines="1" LineBreakMode="TailTruncation" />
+                                   MaxLines="2" LineBreakMode="TailTruncation" />
                         </Grid>
                     </Border>
                 </DataTemplate>

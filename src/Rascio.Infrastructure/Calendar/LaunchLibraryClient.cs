@@ -43,11 +43,12 @@ public sealed class LaunchLibraryClient(HttpClient http, ILogger<LaunchLibraryCl
             if (id is null || name is null || net is null || !DateTimeOffset.TryParse(net, out var start))
                 continue;
 
+            // Status zuerst: lange Startplatznamen werden in der App abgeschnitten
             var parts = new[]
             {
+                Text(launch, "status", "abbrev") is { } status ? $"Status: {status}" : null,
                 Text(launch, "launch_service_provider", "name"),
                 Text(launch, "pad", "location", "name"),
-                Text(launch, "status", "abbrev") is { } status ? $"Status: {status}" : null,
             }.Where(p => p is not null).ToList();
 
             var description = parts.Count > 0 ? string.Join(" · ", parts) : "Startzeit kann sich noch verschieben.";
