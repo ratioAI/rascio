@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http.HttpResults;
+using Rascio.Api.RateLimiting;
 using Rascio.Contracts.Calendar;
 using Rascio.Domain.Calendar;
 
@@ -11,7 +12,7 @@ public static class EventEndpoints
 
     public static IEndpointRouteBuilder MapEventEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapGroup("/api/v1/events").WithTags("Kalender").MapGet("/", GetEvents)
+        app.MapGroup("/api/v1/events").WithTags("Kalender").RequireRateLimiting(ApiRateLimiting.PolicyName).MapGet("/", GetEvents)
             .WithSummary("Weltraum-Kalender")
             .WithDescription("Mondphasen, Finsternisse, Meteorschauer, Oppositionen, Jahreszeiten und Raketenstarts. " +
                              "Ohne Angaben die nächsten 90 Tage. types: kommagetrennt, z. B. FullMoon,MeteorShower.");

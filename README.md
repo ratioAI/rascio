@@ -78,7 +78,7 @@ Interaktive API-Doku: `/scalar` (OpenAPI-Dokument unter `/openapi/v1.json`).
 | POST | `/api/v1/score/preview` | Score aus selbst gelieferten Bedingungen, ohne externe Quellen |
 | GET | `/health` | Zustand der API |
 
-`bortle` ist optional (Standard 4). Alle Zeiten sind UTC.
+`bortle` ist optional (Standard 4). Alle Zeiten sind UTC. Pro IP-Adresse sind 60 Anfragen pro Minute erlaubt (`RateLimiting:PermitPerMinute`), darüber antwortet die API mit 429.
 
 ```bash
 curl "http://localhost:8080/api/v1/score?lat=51.34&lon=12.37&bortle=4"
@@ -89,7 +89,7 @@ curl "http://localhost:8080/api/v1/score?lat=51.34&lon=12.37&bortle=4"
 | Quelle | Liefert | Bei Ausfall |
 | --- | --- | --- |
 | [Open-Meteo](https://open-meteo.com) | Wolken (tief/mittel/hoch), Luftfeuchte, Wind | API antwortet mit 503 |
-| [7Timer! ASTRO](http://www.7timer.info) | Seeing und Transparenz | Score rechnet neutral weiter, `seeingAvailable: false` |
+| [7Timer! ASTRO](https://www.7timer.info) | Seeing und Transparenz | Score rechnet neutral weiter, `seeingAvailable: false` |
 | [Astronomy Engine](https://github.com/cosinekitty/astronomy) | Sonnen- und Mondhöhe, Mondphase, Nachtfenster, Finsternisse, Oppositionen, Jahreszeiten | läuft lokal, kein Ausfall möglich |
 | [Launch Library 2](https://thespacedevs.com/llapi) | Raketenstarts | Kalender ohne Starts, `launchesAvailable: false` |
 | Katalog der [IMO](https://www.imo.net) | die großen Meteorschauer | fest im Code, kein Ausfall möglich |

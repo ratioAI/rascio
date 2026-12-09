@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Http.HttpResults;
+using Rascio.Api.RateLimiting;
 using Rascio.Contracts.Scores;
 using Rascio.Domain.Forecast;
 using Rascio.Domain.Geo;
@@ -13,7 +14,7 @@ public static class ScoreEndpoints
 
     public static IEndpointRouteBuilder MapScoreEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/v1/score").WithTags("Score");
+        var group = app.MapGroup("/api/v1/score").WithTags("Score").RequireRateLimiting(ApiRateLimiting.PolicyName);
 
         group.MapGet("/", Tonight)
             .WithSummary("Score für heute Nacht")
@@ -49,7 +50,7 @@ public static class ScoreEndpoints
         }
 
         return night is null
-            ? TypedResults.Problem("Fuer diesen Ort gibt es in den naechsten zwei Tagen keine Nacht mit Wetterdaten.",
+            ? TypedResults.Problem("Für diesen Ort gibt es in den nächsten zwei Tagen keine Nacht mit Wetterdaten.",
                 statusCode: StatusCodes.Status404NotFound)
             : TypedResults.Ok(ToDto(night));
     }
@@ -94,14 +95,14 @@ public static class ScoreEndpoints
         ex is HttpRequestException || (ex is TaskCanceledException && !ct.IsCancellationRequested);
 
     private static ProblemHttpResult SourceUnavailable() =>
-        TypedResults.Problem("Wetterdaten sind gerade nicht verfuegbar. Bitte spaeter erneut versuchen.",
+        TypedResults.Problem("Wetterdaten sind gerade nicht verfügbar. Bitte später erneut versuchen.",
             statusCode: StatusCodes.Status503ServiceUnavailable);
 
     private static Dictionary<string, string[]> ValidateLocation(double lat, double lon, int? bortle)
     {
         var errors = new Dictionary<string, string[]>();
         if (lat is < -90 or > 90) errors["lat"] = ["Breite muss zwischen -90 und 90 liegen."];
-        if (lon is < -180 or > 180) errors["lon"] = ["Laenge muss zwischen -180 und 180 liegen."];
+        if (lon is < -180 or > 180) errors["lon"] = ["Länge muss zwischen -180 und 180 liegen."];
         if (bortle is < 1 or > 9) errors["bortle"] = ["Bortle muss zwischen 1 und 9 liegen."];
         return errors;
     }
@@ -114,9 +115,9 @@ public static class ScoreEndpoints
             errors[nameof(request.Bortle)] = ["Bortle muss zwischen 1 und 9 liegen."];
 
         if (request.Hours is null || request.Hours.Count == 0)
-            errors[nameof(request.Hours)] = ["Mindestens eine Stunde ist noetig."];
+            errors[nameof(request.Hours)] = ["Mindestens eine Stunde ist nötig."];
         else if (request.Hours.Count > MaxHours)
-            errors[nameof(request.Hours)] = [$"Hoechstens {MaxHours} Stunden pro Anfrage."];
+            errors[nameof(request.Hours)] = [$"Höchstens {MaxHours} Stunden pro Anfrage."];
 
         return errors;
     }

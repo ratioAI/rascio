@@ -18,7 +18,7 @@ public sealed record GridCell(double Latitude, double Longitude)
         if (latitude is < -90 or > 90 || double.IsNaN(latitude))
             throw new ArgumentOutOfRangeException(nameof(latitude), latitude, "Breite muss zwischen -90 und 90 liegen.");
         if (longitude is < -180 or > 180 || double.IsNaN(longitude))
-            throw new ArgumentOutOfRangeException(nameof(longitude), longitude, "Laenge muss zwischen -180 und 180 liegen.");
+            throw new ArgumentOutOfRangeException(nameof(longitude), longitude, "Länge muss zwischen -180 und 180 liegen.");
 
         return new GridCell(Snap(latitude), Snap(longitude));
     }

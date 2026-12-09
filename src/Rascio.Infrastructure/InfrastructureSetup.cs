@@ -16,7 +16,7 @@ namespace Rascio.Infrastructure;
 public sealed class SourceOptions
 {
     public SourceEndpoint OpenMeteo { get; set; } = new() { BaseUrl = "https://api.open-meteo.com/", TimeoutSeconds = 10, MaxRetries = 2 };
-    public SourceEndpoint SevenTimer { get; set; } = new() { BaseUrl = "http://www.7timer.info/", TimeoutSeconds = 8, MaxRetries = 1 };
+    public SourceEndpoint SevenTimer { get; set; } = new() { BaseUrl = "https://www.7timer.info/", TimeoutSeconds = 8, MaxRetries = 1 };
 
     // Launch Library erlaubt ohne Key nur 15 Anfragen pro Stunde: hoechstens ein Wiederholversuch.
     public SourceEndpoint LaunchLibrary { get; set; } = new() { BaseUrl = "https://ll.thespacedevs.com/2.3.0/", TimeoutSeconds = 10, MaxRetries = 1 };
@@ -34,11 +34,14 @@ public sealed class SourceOptions
 
 public static class InfrastructureSetup
 {
+    // Jede Rasterzelle ist ein Cache-Eintrag. Ohne Grenze könnten erfundene Koordinaten den Speicher füllen.
+    public const int MaxCacheEntries = 5_000;
+
     public static IServiceCollection AddRascioInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         var options = configuration.GetSection("Sources").Get<SourceOptions>() ?? new SourceOptions();
 
-        services.AddMemoryCache();
+        services.AddMemoryCache(o => o.SizeLimit = MaxCacheEntries);
         services.AddSingleton<ISkyCalculator, SkyCalculator>();
 
         // Jede Quelle mit Polly: Timeout pro Versuch, Wiederholversuche mit Backoff, Circuit Breaker.

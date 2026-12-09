@@ -14,7 +14,7 @@ public sealed record ScoreWeights
     {
         var sum = Moon + LightPollution + Atmosphere + Comfort;
         if (Math.Abs(sum - 1.0) > 0.0001)
-            throw new ArgumentException($"Die Gewichte muessen zusammen 1 ergeben, sind aber {sum}.");
+            throw new ArgumentException($"Die Gewichte müssen zusammen 1 ergeben, sind aber {sum}.");
 
         this.Moon = Moon;
         this.LightPollution = LightPollution;
