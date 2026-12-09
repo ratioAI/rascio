@@ -78,7 +78,7 @@ Interaktive API-Doku: `/scalar` (OpenAPI-Dokument unter `/openapi/v1.json`).
 | POST | `/api/v1/score/preview` | Score aus selbst gelieferten Bedingungen, ohne externe Quellen |
 | GET | `/health` | Zustand der API |
 
-`bortle` ist optional (Standard 4). Alle Zeiten sind UTC.
+`bortle` ist optional (Standard 4). Alle Zeiten sind UTC. Pro IP-Adresse sind 60 Anfragen pro Minute erlaubt (`RateLimiting:PermitPerMinute`), darüber antwortet die API mit 429.
 
 ```bash
 curl "http://localhost:8080/api/v1/score?lat=51.34&lon=12.37&bortle=4"

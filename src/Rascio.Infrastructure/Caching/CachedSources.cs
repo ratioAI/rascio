@@ -19,7 +19,7 @@ public sealed class CachedWeatherSource(IWeatherSource inner, IMemoryCache cache
             return cached;
 
         var fresh = await inner.GetHourlyAsync(cell, ct);
-        cache.Set(key, fresh, Lifetime);
+        cache.Set(key, fresh, CacheEntry.For(Lifetime));
         return fresh;
     }
 }
@@ -40,7 +40,14 @@ public sealed class CachedSeeingSource(ISeeingSource inner, IMemoryCache cache) 
 
         var fresh = await inner.GetForecastAsync(cell, ct);
         if (fresh.Count > 0)
-            cache.Set(key, fresh, Lifetime);
+            cache.Set(key, fresh, CacheEntry.For(Lifetime));
         return fresh;
     }
+}
+
+/// <summary>Einträge zählen je 1 gegen die Obergrenze des Caches (siehe InfrastructureSetup.MaxCacheEntries).</summary>
+internal static class CacheEntry
+{
+    public static MemoryCacheEntryOptions For(TimeSpan lifetime) =>
+        new() { AbsoluteExpirationRelativeToNow = lifetime, Size = 1 };
 }

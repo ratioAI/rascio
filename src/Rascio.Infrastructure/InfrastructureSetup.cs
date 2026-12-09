@@ -34,11 +34,14 @@ public sealed class SourceOptions
 
 public static class InfrastructureSetup
 {
+    // Jede Rasterzelle ist ein Cache-Eintrag. Ohne Grenze könnten erfundene Koordinaten den Speicher füllen.
+    public const int MaxCacheEntries = 5_000;
+
     public static IServiceCollection AddRascioInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         var options = configuration.GetSection("Sources").Get<SourceOptions>() ?? new SourceOptions();
 
-        services.AddMemoryCache();
+        services.AddMemoryCache(o => o.SizeLimit = MaxCacheEntries);
         services.AddSingleton<ISkyCalculator, SkyCalculator>();
 
         // Jede Quelle mit Polly: Timeout pro Versuch, Wiederholversuche mit Backoff, Circuit Breaker.

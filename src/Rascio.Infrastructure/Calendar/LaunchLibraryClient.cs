@@ -3,6 +3,7 @@ using Polly.Timeout;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging;
 using Rascio.Domain.Calendar;
+using Rascio.Infrastructure.Caching;
 
 namespace Rascio.Infrastructure.Calendar;
 
@@ -82,7 +83,7 @@ public sealed class CachedLaunchSource(ILaunchSource inner, IMemoryCache cache) 
 
         var fresh = await inner.GetUpcomingAsync(ct);
         if (fresh.Available)
-            cache.Set(Key, fresh, Lifetime);
+            cache.Set(Key, fresh, CacheEntry.For(Lifetime));
         return fresh;
     }
 }

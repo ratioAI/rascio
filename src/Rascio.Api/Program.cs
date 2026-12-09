@@ -1,4 +1,5 @@
 using Rascio.Api.Endpoints;
+using Rascio.Api.RateLimiting;
 using Rascio.Api.Scoring;
 using Rascio.Infrastructure;
 using Scalar.AspNetCore;
@@ -10,11 +11,13 @@ builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
 builder.Services.AddScoring(builder.Configuration);
 builder.Services.AddRascioInfrastructure(builder.Configuration);
+builder.Services.AddApiRateLimiting(builder.Configuration);
 
 var app = builder.Build();
 
 app.UseExceptionHandler();
 app.UseStatusCodePages();
+app.UseRateLimiter();
 
 app.MapHealthChecks("/health");
 
