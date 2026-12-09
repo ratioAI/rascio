@@ -19,7 +19,8 @@ public static class ApiRateLimiting
         {
             options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
-            // Hinter einem Reverse Proxy muss ForwardedHeaders konfiguriert sein, sonst teilen sich alle Nutzer ein Limit.
+            // Hinter einem Reverse Proxy setzt Program.cs die echte Client-IP (Schalter ForwardedHeaders:Enabled),
+            // sonst teilen sich alle Nutzer ein Limit.
             options.AddPolicy(PolicyName, context => RateLimitPartition.GetFixedWindowLimiter(
                 context.Connection.RemoteIpAddress?.ToString() ?? "unbekannt",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = permitPerMinute, Window = TimeSpan.FromMinutes(1) }));
