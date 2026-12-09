@@ -22,7 +22,7 @@ public static class ScoreEndpoints
                              "Koordinaten werden auf 0,1° gerundet. bortle (1–9) ist optional, Standard 4.");
         group.MapGet("/week", Week)
             .WithSummary("Die nächsten 7 Nächte")
-            .WithDescription("Kurzfassung der kommenden Nächte, solange die Wettervorhersage reicht.");
+            .WithDescription("Kurzfassung der kommenden Nächte mit Stunden-Scores, solange die Wettervorhersage reicht.");
 
         // Rechnet einen Score aus selbst gelieferten Bedingungen, ohne externe Quellen.
         group.MapPost("/preview", Preview)
@@ -73,7 +73,7 @@ public static class ScoreEndpoints
 
         return TypedResults.Ok(new WeekScoreDto(nights
             .Select(n => new NightSummaryDto(n.Window.Start, n.Window.End, n.Score.BestWindow.Score,
-                n.Score.BestWindow.Reason, n.Score.BestWindow.Start))
+                n.Score.BestWindow.Reason, n.Score.BestWindow.Start, n.Score.Hours.Select(h => h.Score).ToList()))
             .ToList()));
     }
 

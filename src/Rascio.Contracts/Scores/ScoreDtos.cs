@@ -27,12 +27,16 @@ public sealed record NightScoreDto(
     bool SeeingAvailable,
     IReadOnlyList<HourScoreDto> Hours);
 
-/// <summary>Kurzfassung einer Nacht fuer die 7-Tage-Vorschau.</summary>
+/// <summary>
+/// Kurzfassung einer Nacht fuer die 7-Tage-Vorschau. HourScores ist der Stundenverlauf fuer den Mini-Verlauf;
+/// null bei aelteren API-Versionen.
+/// </summary>
 public sealed record NightSummaryDto(
     DateTimeOffset NightStart,
     DateTimeOffset NightEnd,
     int Score,
     string Reason,
-    DateTimeOffset BestWindowStart);
+    DateTimeOffset BestWindowStart,
+    IReadOnlyList<int>? HourScores = null);
 
 public sealed record WeekScoreDto(IReadOnlyList<NightSummaryDto> Nights);

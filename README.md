@@ -73,7 +73,7 @@ Interaktive API-Doku: `/scalar` (OpenAPI-Dokument unter `/openapi/v1.json`).
 | Methode | Pfad | Antwort |
 | --- | --- | --- |
 | GET | `/api/v1/score?lat=&lon=&bortle=` | Nacht-Score für heute Nacht mit Stundenverlauf und Begründung |
-| GET | `/api/v1/score/week?lat=&lon=&bortle=` | die nächsten 7 Nächte als Kurzfassung |
+| GET | `/api/v1/score/week?lat=&lon=&bortle=` | die nächsten 7 Nächte als Kurzfassung mit Stunden-Scores |
 | GET | `/api/v1/events?from=&to=&types=` | Weltraum-Kalender, Standard: die nächsten 90 Tage |
 | POST | `/api/v1/score/preview` | Score aus selbst gelieferten Bedingungen, ohne externe Quellen |
 | GET | `/health` | Zustand der API |

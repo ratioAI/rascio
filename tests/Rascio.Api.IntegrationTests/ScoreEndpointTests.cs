@@ -75,4 +75,18 @@ public class ScoreEndpointTests : IClassFixture<RascioApiFactory>
         for (var i = 1; i < week.Nights.Count; i++)
             Assert.True(week.Nights[i].NightStart > week.Nights[i - 1].NightStart);
     }
+
+    [Fact]
+    public async Task Week_lists_hourly_scores_per_night()
+    {
+        var week = await _client.GetFromJsonAsync<WeekScoreDto>("/api/v1/score/week?lat=51.34&lon=12.37&bortle=4");
+
+        Assert.NotNull(week);
+        Assert.All(week.Nights, night =>
+        {
+            Assert.NotNull(night.HourScores);
+            Assert.NotEmpty(night.HourScores);
+            Assert.All(night.HourScores, s => Assert.InRange(s, 0, 100));
+        });
+    }
 }
