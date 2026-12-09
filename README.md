@@ -89,7 +89,7 @@ curl "http://localhost:8080/api/v1/score?lat=51.34&lon=12.37&bortle=4"
 | Quelle | Liefert | Bei Ausfall |
 | --- | --- | --- |
 | [Open-Meteo](https://open-meteo.com) | Wolken (tief/mittel/hoch), Luftfeuchte, Wind | API antwortet mit 503 |
-| [7Timer! ASTRO](http://www.7timer.info) | Seeing und Transparenz | Score rechnet neutral weiter, `seeingAvailable: false` |
+| [7Timer! ASTRO](https://www.7timer.info) | Seeing und Transparenz | Score rechnet neutral weiter, `seeingAvailable: false` |
 | [Astronomy Engine](https://github.com/cosinekitty/astronomy) | Sonnen- und Mondhöhe, Mondphase, Nachtfenster, Finsternisse, Oppositionen, Jahreszeiten | läuft lokal, kein Ausfall möglich |
 | [Launch Library 2](https://thespacedevs.com/llapi) | Raketenstarts | Kalender ohne Starts, `launchesAvailable: false` |
 | Katalog der [IMO](https://www.imo.net) | die großen Meteorschauer | fest im Code, kein Ausfall möglich |
