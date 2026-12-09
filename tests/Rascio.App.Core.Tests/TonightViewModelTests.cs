@@ -46,11 +46,58 @@ public class TonightViewModelTests
 
         await vm.RefreshCommand.ExecuteAsync(null);
 
-        Assert.Equal(2, vm.Hours.Count);
+        Assert.Equal(4, vm.Hours.Count);
         Assert.Equal("23:00", vm.Hours[0].TimeText);
+        Assert.Equal(20, vm.Hours[0].Score);
         Assert.Equal(ScoreRating.Poor, vm.Hours[0].Rating);
         Assert.Equal(ScoreRating.Excellent, vm.Hours[1].Rating);
-        Assert.True(vm.Hours[1].BarHeight > vm.Hours[0].BarHeight);
+    }
+
+    [Fact]
+    public async Task Hours_in_the_best_window_are_highlighted()
+    {
+        var vm = ViewModel(new FakeApi { Tonight = Samples.Night() });
+
+        await vm.RefreshCommand.ExecuteAsync(null);
+
+        Assert.Equal([false, false, true, true], vm.Hours.Select(h => h.Highlight));
+    }
+
+    [Fact]
+    public async Task Refresh_lists_the_six_factors_of_the_best_window()
+    {
+        var vm = ViewModel(new FakeApi { Tonight = Samples.Night(57) });
+
+        await vm.RefreshCommand.ExecuteAsync(null);
+
+        Assert.Equal("Warum 57?", vm.FactorsTitle);
+        Assert.Equal(["Dunkelheit", "Wolkenfrei", "Mondfrei", "Dunkler Ort", "Ruhige Luft", "Komfort"],
+            vm.Factors.Select(f => f.Label));
+        Assert.Equal([100, 100, 80, 80, 50, 95], vm.Factors.Select(f => f.Value));
+        Assert.Equal(0.95, vm.Factors[5].Progress, precision: 3);
+    }
+
+    [Fact]
+    public async Task Factors_stay_empty_without_hours_in_the_best_window()
+    {
+        var vm = ViewModel(new FakeApi { Tonight = Samples.Night(windowHours: false) });
+
+        await vm.RefreshCommand.ExecuteAsync(null);
+
+        Assert.True(vm.HasData);
+        Assert.Empty(vm.Factors);
+    }
+
+    [Fact]
+    public async Task Reason_caption_names_the_biggest_loss()
+    {
+        var vm = ViewModel(new FakeApi { Tonight = Samples.Night() });
+        await vm.RefreshCommand.ExecuteAsync(null);
+        Assert.Equal("Größter Abzug", vm.ReasonCaption);
+
+        var perfect = ViewModel(new FakeApi { Tonight = Samples.Night(98, reason: "Nahezu perfekte Bedingungen") });
+        await perfect.RefreshCommand.ExecuteAsync(null);
+        Assert.Null(perfect.ReasonCaption);
     }
 
     [Fact]

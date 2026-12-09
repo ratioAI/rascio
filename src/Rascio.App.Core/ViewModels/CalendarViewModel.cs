@@ -20,6 +20,20 @@ public sealed class EventItem(SkyEventDto source, string dayText, string timeTex
     public string Description => Source.Description;
     public string TypeLabel { get; } = typeLabel;
     public string Type => Source.Type;
+
+    /// <summary>Symbol vor dem Typ-Chip.</summary>
+    public string TypeGlyph => Source.Type switch
+    {
+        "FullMoon" => "🌕",
+        "NewMoon" => "🌑",
+        "LunarEclipse" => "🌘",
+        "SolarEclipse" => "🌗",
+        "MeteorShower" => "☄️",
+        "Opposition" => "🪐",
+        "Season" => "🌍",
+        "RocketLaunch" => "🚀",
+        _ => "✦",
+    };
     public bool HasReminder { get => _hasReminder; set => SetProperty(ref _hasReminder, value); }
 }
 

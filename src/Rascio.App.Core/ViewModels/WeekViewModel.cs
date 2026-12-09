@@ -7,9 +7,13 @@ using Rascio.App.Core.Places;
 
 namespace Rascio.App.Core.ViewModels;
 
-/// <summary>Eine Zeile der 7-Tage-Vorschau.</summary>
+/// <summary>Eine Zeile der 7-Tage-Vorschau. Hours ist der Mini-Verlauf, leer bei aelteren API-Versionen.</summary>
 public sealed record NightItem(
-    string DayText, int Score, ScoreRating Rating, string RatingLabel, string Reason, string BestTimeText, bool IsBest);
+    string DayText, int Score, ScoreRating Rating, string RatingLabel, string Reason, string BestTimeText, bool IsBest,
+    IReadOnlyList<HourItem> Hours)
+{
+    public bool HasHours => Hours.Count > 0;
+}
 
 /// <summary>7-Tage-Vorschau mit hervorgehobener bester Nacht.</summary>
 public sealed class WeekViewModel : ObservableObject
@@ -56,7 +60,8 @@ public sealed class WeekViewModel : ObservableObject
                 Nights.Add(new NightItem(
                     ScoreText.Day(n.NightStart, _zone), n.Score, rating, ScoreText.Label(rating), n.Reason,
                     $"ab {ScoreText.Time(n.BestWindowStart, _zone)} Uhr",
-                    IsBest: ReferenceEquals(n, best) && n.Score > 0));
+                    IsBest: ReferenceEquals(n, best) && n.Score > 0,
+                    Hours: (n.HourScores ?? []).Select(s => new HourItem("", s, ScoreText.Rate(s), Highlight: false)).ToList()));
             }
         }
         catch (ApiException ex)

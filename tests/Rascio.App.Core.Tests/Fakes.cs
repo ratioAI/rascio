@@ -95,24 +95,36 @@ internal static class Samples
 
     private static readonly FactorsDto Perfect = new(1, 1, 1, 1, 1, 1);
 
-    public static NightScoreDto Night(int score = 57, bool seeing = true) => new(
-        Score: score,
-        Reason: "Heller Mond: 84 % beleuchtet",
-        NightStart: new DateTimeOffset(2026, 12, 9, 14, 55, 0, TimeSpan.Zero),
-        NightEnd: new DateTimeOffset(2026, 12, 10, 7, 5, 0, TimeSpan.Zero),
-        BestWindowStart: Utc(10, 0),
-        BestWindowEnd: Utc(10, 2),
-        SummerMode: false,
-        SeeingAvailable: seeing,
-        Hours:
+    public static NightScoreDto Night(int score = 57, bool seeing = true,
+        string reason = "Heller Mond: 84 % beleuchtet", bool windowHours = true)
+    {
+        List<HourScoreDto> hours =
         [
             new HourScoreDto(Utc(9, 22), 20, "Heller Mond", Perfect),
             new HourScoreDto(Utc(9, 23), 80, "Nahezu perfekte Bedingungen", Perfect),
-        ]);
+        ];
+        if (windowHours)
+        {
+            // Die beiden Stunden des besten Fensters 01:00–03:00 Uhr Ortszeit.
+            hours.Add(new HourScoreDto(Utc(10, 0), 58, "Heller Mond", new FactorsDto(1, 1, 0.9, 0.8, 0.5, 1)));
+            hours.Add(new HourScoreDto(Utc(10, 1), 56, "Heller Mond", new FactorsDto(1, 1, 0.7, 0.8, 0.5, 0.9)));
+        }
+
+        return new(
+            Score: score,
+            Reason: reason,
+            NightStart: new DateTimeOffset(2026, 12, 9, 14, 55, 0, TimeSpan.Zero),
+            NightEnd: new DateTimeOffset(2026, 12, 10, 7, 5, 0, TimeSpan.Zero),
+            BestWindowStart: Utc(10, 0),
+            BestWindowEnd: Utc(10, 2),
+            SummerMode: false,
+            SeeingAvailable: seeing,
+            Hours: hours);
+    }
 
     public static WeekScoreDto Week() => new(
     [
-        new NightSummaryDto(Utc(9, 15), Utc(10, 7), 40, "Bewölkt: 60 % Wolken", Utc(9, 20)),
+        new NightSummaryDto(Utc(9, 15), Utc(10, 7), 40, "Bewölkt: 60 % Wolken", Utc(9, 20), HourScores: [10, 80]),
         new NightSummaryDto(Utc(10, 15), Utc(11, 7), 88, "Lichtverschmutzung (Bortle 4)", Utc(10, 23)),
         new NightSummaryDto(Utc(11, 15), Utc(12, 7), 10, "Bewölkt: 95 % Wolken", Utc(11, 21)),
     ]);
