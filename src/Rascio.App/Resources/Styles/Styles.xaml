@@ -66,4 +66,15 @@
     <Style TargetType="RefreshView">
         <Setter Property="RefreshColor" Value="{StaticResource Accent}" />
     </Style>
+
+    <!-- Keine Rollbalken: Auf dem Handy ist klar, dass sich die Seiten wischen lassen. -->
+    <Style TargetType="ScrollView">
+        <Setter Property="VerticalScrollBarVisibility" Value="Never" />
+        <Setter Property="HorizontalScrollBarVisibility" Value="Never" />
+    </Style>
+
+    <Style TargetType="CollectionView">
+        <Setter Property="VerticalScrollBarVisibility" Value="Never" />
+        <Setter Property="HorizontalScrollBarVisibility" Value="Never" />
+    </Style>
 </ResourceDictionary>
