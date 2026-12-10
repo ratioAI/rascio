@@ -1,4 +1,5 @@
 using System.Net;
+using Polly.CircuitBreaker;
 using Polly.Timeout;
 using Microsoft.Extensions.Logging.Abstractions;
 using Rascio.Domain.Geo;
@@ -90,6 +91,15 @@ public class SevenTimerClientTests
     public async Task Timeout_after_retries_falls_back_to_empty_list()
     {
         var points = await Client(FakeHttpHandler.Throws(new TimeoutRejectedException()))
+            .GetForecastAsync(Leipzig, CancellationToken.None);
+
+        Assert.Empty(points);
+    }
+
+    [Fact]
+    public async Task Open_circuit_falls_back_to_empty_list()
+    {
+        var points = await Client(FakeHttpHandler.Throws(new BrokenCircuitException()))
             .GetForecastAsync(Leipzig, CancellationToken.None);
 
         Assert.Empty(points);
