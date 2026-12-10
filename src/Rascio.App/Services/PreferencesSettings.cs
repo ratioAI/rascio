@@ -11,7 +11,11 @@ public sealed class PreferencesSettings : IAppSettings
 
     public string ApiBaseUrl
     {
-        get => Preferences.Default.Get("api_base_url", DefaultApiBaseUrl);
+        get
+        {
+            var stored = Preferences.Default.Get("api_base_url", "");
+            return stored.Length == 0 ? DefaultApiBaseUrl : stored;
+        }
         set => Preferences.Default.Set("api_base_url", value);
     }
 
