@@ -1,6 +1,8 @@
 # Rascio-API auf Azure einrichten
 
-Die API läuft auf Azure Container Apps unter `https://rascio.fink-alexander.de`. Begründung und Folgen stehen in [ADR 0007](../docs/adr/0007-azure-container-apps.md).
+**Nicht in Betrieb.** Die API läuft bei Render, siehe [ADR 0008](../docs/adr/0008-render-statt-azure.md). Dieser Ordner beschreibt den vorbereiteten Weg über Azure Container Apps. Die Adresse `rascio.fink-alexander.de` zeigt auf Render.
+
+Geplant war der Betrieb auf Azure Container Apps unter `https://rascio.fink-alexander.de`. Begründung und Folgen stehen in [ADR 0007](../docs/adr/0007-azure-container-apps.md).
 
 | Datei | Zweck |
 | --- | --- |
