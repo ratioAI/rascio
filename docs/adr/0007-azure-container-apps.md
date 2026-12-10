@@ -1,5 +1,7 @@
 # 0007 Azure Container Apps statt eigenem Server
 
+**Status:** abgelöst durch [0008](0008-render-statt-azure.md). Die Einrichtung wurde vorbereitet, aber nie ausgeführt.
+
 **Kontext:** Die API soll öffentlich unter HTTPS erreichbar sein, damit die APK ohne eigenen Rechner funktioniert. Zur Wahl standen ein eigener Server (etwa Hetzner mit Docker und Caddy), Betrieb zu Hause und Azure Container Apps.
 
 **Entscheidung:**

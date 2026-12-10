@@ -36,7 +36,8 @@ src/Rascio.Infrastructure   Open-Meteo, 7Timer, Astronomy Engine, Cache
 src/Rascio.Api              ASP.NET Core Web API
 src/Rascio.App.Core         App-Logik ohne MAUI: ViewModels, API-Client, Ortswahl
 src/Rascio.App              .NET MAUI App (Android)
-infra                       Azure Container Apps als Bicep, Einrichtung in infra/README.md
+infra                       Azure Container Apps als Bicep (vorbereitet, nicht in Betrieb)
+render.yaml                 Einstellungen des Dienstes bei Render
 tests/Rascio.Domain.Tests           Score-Engine, Rasterzellen, Forecast
 tests/Rascio.Infrastructure.Tests   Himmelsberechnung, API-Clients, Cache
 tests/Rascio.Api.IntegrationTests   Endpunkte mit simulierten Quellen
@@ -65,7 +66,7 @@ Die Logik steckt in `Rascio.App.Core` und ist ohne Gerät testbar; `Rascio.App` 
 
 **Erinnerungen** laufen komplett auf dem Handy: `ReminderService` in `Rascio.App.Core` entscheidet über Zeitpunkt und Text (30 Minuten vorher, bei Meteorschauern am Vorabend um 21 Uhr), Android plant sie mit dem `AlarmManager`. Verschobene Raketenstarts werden beim nächsten Laden nachgezogen, nach einem Neustart plant ein Boot-Receiver alles neu.
 
-**Mit der API verbinden:** Solange die API nicht online ist, auf dem PC `docker compose up` starten und in der App unter *Einstellungen* die IP des PCs im WLAN eintragen, z. B. `http://192.168.0.10:8080`.
+**Mit der API verbinden:** Die App nutzt ohne Zutun die öffentliche API. Für die Entwicklung auf dem PC `docker compose up` starten und in der App unter *Einstellungen* die IP des PCs im WLAN eintragen, z. B. `http://192.168.0.10:8080`.
 
 ### Screenshots
 
@@ -79,7 +80,7 @@ Aufgenommen am 9. Dezember 2026 im Android-Emulator mit Live-Daten für den Cala
 
 ## Endpunkte
 
-Interaktive API-Doku: `/scalar` (OpenAPI-Dokument unter `/openapi/v1.json`).
+Die API läuft öffentlich unter `https://rascio.fink-alexander.de`, die interaktive Doku unter [`/scalar`](https://rascio.fink-alexander.de/scalar) (OpenAPI-Dokument unter `/openapi/v1.json`). Ohne Anfragen schläft der Dienst ein, die erste Antwort danach kann bis zu einer Minute dauern.
 
 | Methode | Pfad | Antwort |
 | --- | --- | --- |
@@ -119,7 +120,7 @@ curl -X POST http://localhost:8080/api/v1/score/preview \
 
 ## Architekturentscheidungen
 
-Die wichtigsten Entscheidungen sind kurz begründet in [docs/adr](docs/adr/README.md): Monolith, Rasterzellen, lokale Astronomie, Cache, lokale Erinnerungen, durchgehend C#, Azure Container Apps.
+Die wichtigsten Entscheidungen sind kurz begründet in [docs/adr](docs/adr/README.md): Monolith, Rasterzellen, lokale Astronomie, Cache, lokale Erinnerungen, durchgehend C#, Hosting bei Render.
 
 ## Stand
 

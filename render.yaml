@@ -1,0 +1,17 @@
+# Einstellungen des Dienstes bei Render (siehe docs/adr/0008-render-statt-azure.md).
+# Der Dienst ist im Dashboard aus dem öffentlichen Repo angelegt. Diese Datei hält seine Einstellungen fest.
+services:
+  - type: web
+    name: rascio
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "8080"
+      - key: ForwardedHeaders__Enabled
+        value: "true"
+    domains:
+      - rascio.fink-alexander.de

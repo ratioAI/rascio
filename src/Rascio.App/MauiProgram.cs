@@ -29,7 +29,8 @@ public static class MauiProgram
         builder.Services.AddSingleton<ReminderService>();
 
         // API
-        builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(20) });
+        // Der Server schlaeft ohne Anfragen ein. Die erste Anfrage weckt ihn und kann knapp eine Minute dauern.
+        builder.Services.AddSingleton(new HttpClient { Timeout = TimeSpan.FromSeconds(75) });
         builder.Services.AddSingleton<IRascioApi, RascioApiClient>();
         builder.Services.AddSingleton<LocationResolver>();
 
