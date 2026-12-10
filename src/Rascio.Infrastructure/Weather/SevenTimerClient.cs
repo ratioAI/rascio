@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
-using Polly.Timeout;
+using Polly;
 using Microsoft.Extensions.Logging;
 using Rascio.Domain.Geo;
 using Rascio.Domain.Weather;
@@ -27,7 +27,7 @@ public sealed class SevenTimerClient(HttpClient http, ILogger<SevenTimerClient> 
             using var json = JsonDocument.Parse(body);
             return Parse(json.RootElement);
         }
-        catch (Exception ex) when (ex is HttpRequestException or TimeoutRejectedException or JsonException or FormatException or KeyNotFoundException
+        catch (Exception ex) when (ex is HttpRequestException or ExecutionRejectedException or JsonException or FormatException or KeyNotFoundException
                                    || (ex is TaskCanceledException && !ct.IsCancellationRequested))
         {
             logger.LogWarning(ex, "7Timer nicht erreichbar für Zelle {Cell}, Score rechnet ohne Seeing", cell.Key);
