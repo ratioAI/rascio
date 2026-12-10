@@ -1,6 +1,6 @@
 # Rascio
 
-[![CI](https://github.com/ratioAI/Rascio/actions/workflows/ci.yml/badge.svg)](https://github.com/ratioAI/Rascio/actions/workflows/ci.yml)
+[![CI](https://github.com/ratioAI/rascio/actions/workflows/ci.yml/badge.svg)](https://github.com/ratioAI/rascio/actions/workflows/ci.yml)
 
 **Lohnt es sich heute Nacht, rauszugehen?** Rascio bewertet den Nachthimmel an deinem Standort mit einer Zahl von 0 bis 100 und zeigt dazu einen Kalender mit Meteorschauern, Finsternissen und Raketenstarts.
 
@@ -36,6 +36,7 @@ src/Rascio.Infrastructure   Open-Meteo, 7Timer, Astronomy Engine, Cache
 src/Rascio.Api              ASP.NET Core Web API
 src/Rascio.App.Core         App-Logik ohne MAUI: ViewModels, API-Client, Ortswahl
 src/Rascio.App              .NET MAUI App (Android)
+infra                       Azure Container Apps als Bicep, Einrichtung in infra/README.md
 tests/Rascio.Domain.Tests           Score-Engine, Rasterzellen, Forecast
 tests/Rascio.Infrastructure.Tests   Himmelsberechnung, API-Clients, Cache
 tests/Rascio.Api.IntegrationTests   Endpunkte mit simulierten Quellen
@@ -118,7 +119,7 @@ curl -X POST http://localhost:8080/api/v1/score/preview \
 
 ## Architekturentscheidungen
 
-Die wichtigsten Entscheidungen sind kurz begründet in [docs/adr](docs/adr/README.md): Monolith, Rasterzellen, lokale Astronomie, Cache, lokale Erinnerungen, durchgehend C#.
+Die wichtigsten Entscheidungen sind kurz begründet in [docs/adr](docs/adr/README.md): Monolith, Rasterzellen, lokale Astronomie, Cache, lokale Erinnerungen, durchgehend C#, Azure Container Apps.
 
 ## Stand
 
@@ -129,6 +130,6 @@ Die wichtigsten Entscheidungen sind kurz begründet in [docs/adr](docs/adr/READM
 - [x] Phase 3 – App-MVP in .NET MAUI (Android)
 - [x] Phase 4a – Weltraum-Kalender in API und App
 - [x] Phase 4b – Erinnerungen an Kalender-Ereignisse (lokal, ohne Server)
-- [ ] Phase 4c – Gute-Nacht-Alarm per Push (braucht VPS und Firebase)
+- [ ] Phase 4c – Gute-Nacht-Alarm per Push (braucht einen Zeitplaner und Firebase)
 - [x] Phase 5a – Feinschliff der App: Score-Ring, Faktoren, Stundenverlauf, Tab-Icons, aufgeräumter Kalender
 - [ ] Phase 5b – Web-Demo und Widget

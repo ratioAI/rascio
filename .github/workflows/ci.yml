@@ -30,6 +30,11 @@ jobs:
             | sed 's/^/::error::/' || true
           exit $failed
 
+      # Die Infrastruktur wird nur per Hand eingespielt (infra.yml); hier wird sie bei jedem Push gebaut,
+      # damit ein Fehler in infra/ sofort auffaellt. Die az CLI ist auf den Ubuntu-Runnern vorinstalliert.
+      - name: Bicep pruefen
+        run: az bicep build --file infra/main.bicep --stdout > /dev/null
+
       - name: Coverage hochladen
         if: always()
         uses: actions/upload-artifact@v7
@@ -110,3 +115,34 @@ jobs:
           tags: |
             ${{ env.IMAGE }}:latest
             ${{ env.IMAGE }}:${{ github.sha }}
+
+  # Bringt das neue Image live. Tauscht nur das Image; Aenderungen an infra/ spielt infra.yml ein.
+  # Wird uebersprungen, solange die Azure-Variablen fehlen (Einrichtung: infra/README.md).
+  # Kein "environment:", sonst passt die foederierte Anmeldung (Subject ref:refs/heads/main) nicht mehr.
+  deploy:
+    needs: docker-image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.AZURE_CLIENT_ID != ''
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Bei Azure anmelden (OIDC, ohne gespeichertes Passwort)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Image tauschen
+        run: |
+          az extension add --name containerapp --upgrade --yes
+          az containerapp update --name ca-rascio-api --resource-group rg-rascio \
+            --image "ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/rascio-api:${{ github.sha }}"
+
+      # Die Wiederholungen fangen den Kaltstart ab (Skalierung auf null).
+      - name: Health pruefen
+        run: |
+          fqdn=$(az containerapp show --name ca-rascio-api --resource-group rg-rascio \
+            --query properties.configuration.ingress.fqdn --output tsv)
+          curl --fail --silent --show-error --retry 6 --retry-all-errors --retry-delay 10 "https://$fqdn/health"

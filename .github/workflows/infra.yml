@@ -1,0 +1,47 @@
+name: Infrastruktur
+
+# Spielt infra/main.bicep in Azure ein: beim ersten Mal, nach Aenderungen an infra/
+# und nachdem die eigene Domain eingetragen ist. Nur per Hand, Anleitung in infra/README.md.
+# Erst starten, wenn die CI fuer den aktuellen main-Commit gruen ist: sie baut das Image, das hier eingespielt wird.
+on:
+  workflow_dispatch:
+
+jobs:
+  bicep:
+    # Kein "environment:", sonst passt die foederierte Anmeldung (Subject ref:refs/heads/main) nicht mehr.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Bei Azure anmelden (OIDC, ohne gespeichertes Passwort)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Bicep einspielen
+        run: |
+          az deployment group create --resource-group rg-rascio --name rascio \
+            --template-file infra/main.bicep \
+            --parameters image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/rascio-api:${{ github.sha }}" \
+                         customDomain="${{ vars.RASCIO_CUSTOM_DOMAIN }}" \
+            --query properties.outputs --output json > outputs.json
+
+      # Die Werte fuer die DNS-Eintraege bei one.com, sichtbar in der Zusammenfassung des Laufs.
+      - name: Werte fuer DNS ausgeben
+        run: |
+          fqdn=$(jq -r .fqdn.value outputs.json)
+          verification=$(jq -r .customDomainVerificationId.value outputs.json)
+          {
+            echo "## Werte fuer die DNS-Eintraege"
+            echo ""
+            echo "| Typ | Name | Wert |"
+            echo "| --- | --- | --- |"
+            echo "| CNAME | rascio | \`$fqdn\` |"
+            echo "| TXT | asuid.rascio | \`$verification\` |"
+          } >> "$GITHUB_STEP_SUMMARY"
