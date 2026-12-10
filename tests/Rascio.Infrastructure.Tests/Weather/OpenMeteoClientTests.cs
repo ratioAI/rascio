@@ -1,4 +1,5 @@
 using System.Net;
+using Polly.CircuitBreaker;
 using Polly.Timeout;
 using Rascio.Domain.Geo;
 using Rascio.Infrastructure.Weather;
@@ -75,6 +76,14 @@ public class OpenMeteoClientTests
     public async Task Timeout_after_retries_is_reported_as_an_outage()
     {
         var client = Client(FakeHttpHandler.Throws(new TimeoutRejectedException()));
+
+        await Assert.ThrowsAsync<HttpRequestException>(() => client.GetHourlyAsync(Leipzig, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Open_circuit_is_reported_as_an_outage()
+    {
+        var client = Client(FakeHttpHandler.Throws(new BrokenCircuitException()));
 
         await Assert.ThrowsAsync<HttpRequestException>(() => client.GetHourlyAsync(Leipzig, CancellationToken.None));
     }

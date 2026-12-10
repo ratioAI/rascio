@@ -1,4 +1,5 @@
 using System.Net;
+using Polly.CircuitBreaker;
 using Polly.Timeout;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -115,6 +116,14 @@ public class LaunchLibraryClientTests
     public async Task Timeout_after_retries_marks_launches_unavailable()
     {
         var feed = await Client(FakeHttpHandler.Throws(new TimeoutRejectedException())).GetUpcomingAsync(CancellationToken.None);
+
+        Assert.False(feed.Available);
+    }
+
+    [Fact]
+    public async Task Open_circuit_marks_launches_unavailable()
+    {
+        var feed = await Client(FakeHttpHandler.Throws(new BrokenCircuitException())).GetUpcomingAsync(CancellationToken.None);
 
         Assert.False(feed.Available);
     }

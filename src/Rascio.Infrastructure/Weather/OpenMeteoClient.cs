@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
-using Polly.Timeout;
+using Polly;
 using Rascio.Domain.Geo;
 using Rascio.Domain.Weather;
 
@@ -25,10 +25,11 @@ public sealed class OpenMeteoClient(HttpClient http) : IWeatherSource
         {
             response = await http.GetAsync(url, ct);
         }
-        catch (TimeoutRejectedException ex)
+        catch (ExecutionRejectedException ex)
         {
-            // Alle Wiederholversuche ausgeschoepft: fuer den Rest der App ist das ein normaler Ausfall.
-            throw new HttpRequestException("Open-Meteo hat nicht rechtzeitig geantwortet.", ex);
+            // Polly hat abgelehnt: Zeitlimit nach allen Versuchen oder offener Circuit Breaker.
+            // Fuer den Rest der App ist beides ein normaler Ausfall.
+            throw new HttpRequestException("Open-Meteo ist gerade nicht erreichbar.", ex);
         }
 
         using var _ = response;
