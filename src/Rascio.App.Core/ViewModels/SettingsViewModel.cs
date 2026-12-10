@@ -11,6 +11,7 @@ public sealed class SettingsViewModel : ObservableObject
     private readonly IAppSettings _settings;
 
     private string _apiBaseUrl = "";
+    private string _storedApiBaseUrl = "";
     private int _currentLocationBortle = 4;
     private string? _statusMessage;
 
@@ -29,7 +30,8 @@ public sealed class SettingsViewModel : ObservableObject
 
     public void Load()
     {
-        ApiBaseUrl = _settings.ApiBaseUrl;
+        _storedApiBaseUrl = _settings.ApiBaseUrl;
+        ApiBaseUrl = _storedApiBaseUrl;
         CurrentLocationBortle = _settings.CurrentLocationBortle;
         StatusMessage = null;
     }
@@ -37,17 +39,23 @@ public sealed class SettingsViewModel : ObservableObject
     private void Save()
     {
         var address = ApiBaseUrl.Trim();
-        var valid = Uri.TryCreate(address, UriKind.Absolute, out var uri)
-                    && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
-        if (!valid)
+        if (address.Length > 0 && !IsHttpAddress(address))
         {
             StatusMessage = "Bitte eine Adresse wie http://192.168.0.10:8080 eingeben.";
             return;
         }
 
-        _settings.ApiBaseUrl = address;
+        // Nur eine geaenderte Adresse speichern. Sonst haelt jedes Speichern die Standardadresse fest
+        // und ein Update mit neuer Standardadresse kommt nicht mehr an.
+        if (address != _storedApiBaseUrl)
+            _settings.ApiBaseUrl = address;
         _settings.CurrentLocationBortle = CurrentLocationBortle;
-        ApiBaseUrl = address;
+
+        Load();
         StatusMessage = "Gespeichert";
     }
+
+    private static bool IsHttpAddress(string address) =>
+        Uri.TryCreate(address, UriKind.Absolute, out var uri)
+        && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
 }

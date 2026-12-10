@@ -6,6 +6,7 @@ public sealed record Place(Guid Id, string Name, double Latitude, double Longitu
 /// <summary>Einstellungen der App. In MAUI ueber Preferences gespeichert.</summary>
 public interface IAppSettings
 {
+    /// <summary>Adresse der API. Ein leerer Wert setzt sie auf die Standardadresse zurueck.</summary>
     string ApiBaseUrl { get; set; }
 
     /// <summary>Gewaehlter gespeicherter Ort; null bedeutet aktueller GPS-Standort.</summary>
