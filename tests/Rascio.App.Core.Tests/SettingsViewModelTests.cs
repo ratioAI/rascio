@@ -29,8 +29,37 @@ public class SettingsViewModelTests
         Assert.Equal("Gespeichert", vm.StatusMessage);
     }
 
+    [Fact]
+    public void Save_leaves_the_address_alone_when_only_the_bortle_class_changes()
+    {
+        var settings = new FakeSettings();
+        var vm = new SettingsViewModel(settings);
+        vm.Load();
+        vm.CurrentLocationBortle = 7;
+
+        vm.SaveCommand.Execute(null);
+
+        Assert.Equal(0, settings.ApiBaseUrlWrites);
+        Assert.Equal(7, settings.CurrentLocationBortle);
+        Assert.Equal("Gespeichert", vm.StatusMessage);
+    }
+
+    [Fact]
+    public void Save_with_an_empty_address_returns_to_the_standard_address()
+    {
+        var settings = new FakeSettings();
+        var vm = new SettingsViewModel(settings);
+        vm.Load();
+        vm.ApiBaseUrl = "  ";
+
+        vm.SaveCommand.Execute(null);
+
+        Assert.Equal(FakeSettings.StandardApiBaseUrl, settings.ApiBaseUrl);
+        Assert.Equal(FakeSettings.StandardApiBaseUrl, vm.ApiBaseUrl);
+        Assert.Equal("Gespeichert", vm.StatusMessage);
+    }
+
     [Theory]
-    [InlineData("")]
     [InlineData("rascio.example.de")]
     [InlineData("ftp://rascio.example.de")]
     public void Save_rejects_invalid_addresses(string address)

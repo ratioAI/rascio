@@ -8,7 +8,21 @@ namespace Rascio.App.Core.Tests;
 
 internal sealed class FakeSettings : IAppSettings
 {
-    public string ApiBaseUrl { get; set; } = "http://192.168.0.10:8080/";
+    public const string StandardApiBaseUrl = "https://rascio.example.de";
+
+    private string _apiBaseUrl = "http://192.168.0.10:8080/";
+
+    public string ApiBaseUrl
+    {
+        get => _apiBaseUrl.Length == 0 ? StandardApiBaseUrl : _apiBaseUrl;
+        set
+        {
+            _apiBaseUrl = value;
+            ApiBaseUrlWrites++;
+        }
+    }
+
+    public int ApiBaseUrlWrites { get; private set; }
     public Guid? SelectedPlaceId { get; set; }
     public int CurrentLocationBortle { get; set; } = 4;
 }
