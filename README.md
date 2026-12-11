@@ -66,7 +66,7 @@ Die Logik steckt in `Rascio.App.Core` und ist ohne Gerät testbar; `Rascio.App` 
 
 **Erinnerungen** laufen komplett auf dem Handy: `ReminderService` in `Rascio.App.Core` entscheidet über Zeitpunkt und Text (30 Minuten vorher, bei Meteorschauern am Vorabend um 21 Uhr), Android plant sie mit dem `AlarmManager`. Verschobene Raketenstarts werden beim nächsten Laden nachgezogen, nach einem Neustart plant ein Boot-Receiver alles neu.
 
-**Mit der API verbinden:** Die App nutzt ohne Zutun die öffentliche API. Für die Entwicklung auf dem PC `docker compose up` starten und in der App unter *Einstellungen* die IP des PCs im WLAN eintragen, z. B. `http://192.168.0.10:8080`. Ein leeres Feld stellt die öffentliche Adresse wieder her.
+**Mit der API verbinden:** Die App nutzt ohne Zutun die öffentliche API. Für die Entwicklung auf dem PC `docker compose up` starten und in der App unter *Einstellungen* die IP des PCs im WLAN eintragen, z. B. `http://192.168.0.10:8080`. Das geht nur mit einem Debug-Build, Release-Builds verbinden sich ausschließlich per https. Ein leeres Feld stellt die öffentliche Adresse wieder her.
 
 ### Screenshots
 

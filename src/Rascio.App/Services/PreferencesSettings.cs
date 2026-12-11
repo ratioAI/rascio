@@ -6,7 +6,7 @@ namespace Rascio.App.Services;
 public sealed class PreferencesSettings : IAppSettings
 {
     // Die oeffentliche API. Fuer die Entwicklung in den Einstellungen die Adresse des eigenen Rechners eintragen,
-    // im Android-Emulator ist das http://10.0.2.2:8080.
+    // im Android-Emulator ist das http://10.0.2.2:8080. http funktioniert nur in Debug-Builds.
     public const string DefaultApiBaseUrl = "https://rascio.fink-alexander.de";
 
     public string ApiBaseUrl
